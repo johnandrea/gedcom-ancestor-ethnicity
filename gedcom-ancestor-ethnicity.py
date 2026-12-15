@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.40'
+    return '0.41'
 
 
 def country_swap( s ):
@@ -135,13 +135,13 @@ def get_program_options():
     results['personid'] = args.personid
     results['iditem'] = args.iditem.lower()
     results['dates'] = args.dates
-    results['names'] = args.name
-    results['genders'] = args.gender
-    results['places'] = args.place
+    results['names'] = args.names
+    results['genders'] = args.genders
+    results['places'] = args.places
     results['infile'] = args.infile.name
     results['reverse'] = args.reverse
     results['libpath'] = args.libpath
-    results['debug'] = args.dates
+    results['debug'] = args.debug
 
     # reverse the logic to this is on by default
     results['swap country'] = not args.keepcountry
@@ -477,8 +477,8 @@ def ancestor_ethnicity( indi, indent ):
               ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + '   ' )
               if options['debug']:
                  print( '', file=sys.stderr )
-                 print( indent, 'return from', indi, ancestors[partner_indi]['name'], file=sys.stderr )
-                 print( indent, '   as', partner, file=sys.stderr )
+                 print( indent, 'return from', partner, indi, ancestors[partner_indi]['name'], file=sys.stderr )
+                 print( indent, '   with', ethnicity[partner], file=sys.stderr )
 
               place = ancestors[partner_indi]['country']
               if place:
@@ -490,7 +490,7 @@ def ancestor_ethnicity( indi, indent ):
        if options['debug']:
           print( '', file=sys.stderr )
           print( indent, 'back to', indi, ancestors[indi]['name'], file=sys.stderr )
-          print( indent, '   after parent loop', ethnicity[partner], file=sys.stderr )
+          print( indent, '   after parent loop', ethnicity, file=sys.stderr )
 
        e = [[]]
 
