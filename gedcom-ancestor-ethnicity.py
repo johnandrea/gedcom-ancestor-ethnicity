@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.34'
+    return '0.35'
 
 
 def country_swap( s ):
@@ -70,6 +70,7 @@ def load_my_module( module_name, relative_path ):
 def get_program_options():
     results = dict()
 
+    results['debug'] = False
     results['keepcountry'] = False
     results['format'] = 'dot'
     results['infile'] = None
@@ -123,6 +124,9 @@ def get_program_options():
     arg_help = 'Location of the gedcom library. Default is current directory.'
     parser.add_argument( '--libpath', default=results['libpath'], type=str, help=arg_help )
 
+    arg_help = 'Output debugging to stderr.'
+    parser.add_argument( '--debug', default=results['debug'], action='store_true', help=arg_help )
+
     parser.add_argument('infile', type=argparse.FileType('r') )
 
     args = parser.parse_args()
@@ -137,6 +141,7 @@ def get_program_options():
     results['infile'] = args.infile.name
     results['reverse'] = args.reverse
     results['libpath'] = args.libpath
+    results['debug'] = args.dates
 
     # reverse the logic to this is on by default
     results['swap country'] = not args.keepcountry
