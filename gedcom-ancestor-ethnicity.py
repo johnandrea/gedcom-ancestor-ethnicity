@@ -17,7 +17,7 @@ import os
 
 
 def get_version():
-    return '0.1'
+    return '0.2'
 
 
 def setup_country_swap():
@@ -206,68 +206,57 @@ def make_dot_ftag( n ):
     return 'f' + str( n )
 
 
-def get_indi_data( indi ):
-    # return [ gender, dates, location ]
-    # where dates could be one of ( birth - death ) or (birth-) or (-death)
+def get_basic_info( indi ):
+    # return dict
+    # dates could be one of ( birth - death ) or (birth-) or (-death)
     # or empty string if both dates are empty
     # where location is birth location or empty string
 
+    results = dict()
+
     def get_indi_data_detail( indi_data, tag ):
-        # return [ date, location ]
+        # return event info
         # "best" year for birth, death, ...
         # or empty string
 
-        date = ''
-        location = ''
+        results = dict()
+
+        results['date'] = ''
+        results['place'] = ''
 
         best = 0
         if readgedcom.BEST_EVENT_KEY in indi_data:
            if tag in indi_data[readgedcom.BEST_EVENT_KEY]:
               best = indi_data[readgedcom.BEST_EVENT_KEY][tag]
         if tag in indi_data:
-           #print( indi_data[tag][best] )
            if indi_data[tag][best]['date']['is_known']:
-              date = str( indi_data[tag][best]['date']['min']['year'] )
+              results['date'] = str( indi_data[tag][best]['date']['min']['year'] )
               if 'plac' in indi_data[tag][best]:
-                 location = indi_data[tag][best]['plac']
+                 results['place'] = indi_data[tag][best]['plac']
 
-        return [ date, location ]
+        return results
 
-    gender = '@'
+    results['gender'] = ''
+    if 'sex' in data[ikey][indi]:
+       results['gender'] = data[ikey][indi]['sex'][0]
 
-    dates = ''
-    birth_data = get_indi_data_detail( data[ikey][indi], 'birt' )
-    death_data = get_indi_data_detail( data[ikey][indi], 'deat' )
+    results['dates'] = ''
 
-    birth_year = birth_data[0].strip()
-    death_year = death_data[0].strip()
+    birth = get_indi_data_detail( data[ikey][indi], 'birt' )
+    death = get_indi_data_detail( data[ikey][indi], 'deat' )
 
-    birth_loc = birth_data[1]
+    birth_year = birth['date'].strip()
+    death_year = death['date'].strip()
 
     if birth_year or death_year:
-       dates = '(' + birth_year +'-'+ death_year + ')'
+       results['dates'] = '(' + birth_year +'-'+ death_year + ')'
 
-    return [ gender, dates, birth_loc ]
+    results['place'] = birth['place']
 
-
-def format_person( g, info ):
-    out = ''
-    out += str(g) #generation
-    #out += info[0] #gender
-    if options['dates']:
-       out += '\\n' + info[1]  #dates
-    out += '\\n' + info[2] #place
-    # need to escape double quotes -to fix ???
-    return out.replace( '"', '?' )
+    return results
 
 
-def draw_family( g, child_tag, fam, partner_keys, parents ):
-    def get_info( indi ):
-        out = '<' + make_dot_itag( indi ) + '>'
-        return out + format_person( g, get_indi_data( indi ) )
-    def empty_info():
-        return '<0>'
-
+def draw_family( child_tag, fam, partner_keys, parents ):
     fam_tag = make_dot_ftag( fam )
 
     out = fam_tag + ' [label="'
@@ -275,12 +264,14 @@ def draw_family( g, child_tag, fam, partner_keys, parents ):
     first = True
     for partner in partner_keys:
         if parents[partner]:
-           out += get_info( parents[partner] )
+           indi = parents[partner]
+           out += '<' + make_dot_itag( indi ) + '>'
+           out += ancestors[indi]['display']
         else:
-           out += empty_info()
+           out += '<0>'
         if first:
            # 'u' matches center of family structure
-           out += '|<u>|'  # potentially marriage date could go in here
+           out += '|<u>|'  # potentially marriage info could go in here
         first = False
 
     out += '"];'
@@ -297,61 +288,104 @@ def draw_family( g, child_tag, fam, partner_keys, parents ):
        print( fam_link + ' -> ' + child_link + ';' )
 
 
-def draw_person( g, indi ):
-    out = '<' + make_dot_itag( indi ) + '>'
+def draw_person( indi ):
+    tag = make_dot_itag( indi )
+    out = '<' + tag + '>'
     out += ' [label="<i>'
-    out += format_person( g, get_indi_data( indi ) )
+    out += ancestors[indi]['display']
     out += '"];'
     print( out )
+    return tag
 
 
-def output_ancestors( g, child_tag, child ):
+def output_ancestors( child_tag, child ):
     partners = [ 'husb', 'wife' ]
 
-    if 'famc' in data[ikey][child]:
-        fam = data[ikey][child]['famc'][0]
+    fam = ancestors[child]['famc']
+    if fam:
+        fam_tag = make_dot_ftag( fam )
 
         parents = dict()
-        known = False
         for partner in partners:
             parents[partner] = None
             if partner in data[fkey][fam]:
-               known = True
                parents[partner] = data[fkey][fam][partner][0]
 
         # skip the weird condition where family is set but no parents
-        if known:
+        if parents:
            # connect family to child
-           draw_family( g, child_tag, fam, partners, parents )
+           draw_family( child_tag, fam, partners, parents )
 
            # continue backwards
            for partner in partners:
                if parents[partner]:
                   # parents will connect back to this person as the child
-                  tag = make_dot_ftag( fam ) + ':' + make_dot_itag( parents[partner] )
-                  output_ancestors( g+1, tag, parents[partner] )
+                  tag = fam_tag + ':' + make_dot_itag( parents[partner] )
+                  output_ancestors( tag, parents[partner] )
 
 
-def output( g, picked_person ):
-    draw_person( g, picked_person )
-    tag = make_dot_itag( picked_person ) + ':i'
-    output_ancestors( g+1, tag, picked_person )
+def output( picked_person ):
+    tag = draw_person( picked_person )
+    output_ancestors( tag + ':i', picked_person )
+
+
+def escape_quotes( s ):
+    # needs work ?
+    return s.replace( '"', '!' )
+
+
+def gather_info( g, indi ):
+    global ancestors
+
+    line_break = '\\nn'
+
+    info = get_basic_info( indi )
+
+    # added value
+    info['g'] = g  #generation
+    info['famc'] = None
+    if 'famc' in data[ikey][indi]:
+       info['famc'] = data[ikey][indi]['famc'][0]
+
+    # make what will be shown on the chart
+    display = str(g)
+    if options['gender']:
+       display += line_break + info['sex']
+    if options['name']:
+       display += line_break + escape_quotes( info['name'] )
+    if options['dates']:
+       display += line_break + info['dates']
+    if options['place']:
+       display += line_break + escape_quotes( info['place'] )
+
+    info['display'] = display
+
+    # get ready
+    info['ethnicities'] = []
+
+    ancestors[indi] = info
 
 
 def setup_ancestors( g, family ):
     if family:
        for partner in [ 'husb', 'wife' ]:
            if partner in data[fkey][family]:
-              ancestors[partner] = format_info( g, partner )
-              setup_ancestors( g+1, ancestors['famc'] )
-    
+              indi = data[fkey][family][partner]
+              gather_info( g, indi )
+              setup_ancestors( g+1, ancestors[indi]['famc'] )
+
 
 def setup_individuals( g, indi ):
     global ancestors
     # gather and format information for every ancestor, indexed by id
 
-    ancestors[indi] = format_info( g, indi )
-    setup_ancestors( g+1, ancestors['famc'] )
+    gather_info( g, indi )
+    setup_ancestors( g+1, ancestors[indi]['famc'] )
+
+
+def add_ethnicity( indi ):
+    global ancestors
+    ancestors[indi]['ethnicities'].append( '100', 'local' )
 
 
 options = get_program_options()
@@ -374,7 +408,8 @@ if data_ok():
          sys.exit(1)
       else:
          setup_individuals( 0, indi )
+         add_ethnicity( indi )
          dot_header()
          dot_setup( options['thick'] )
-         output( indi, ancestors )
+         output( indi )
          dot_trailer()
