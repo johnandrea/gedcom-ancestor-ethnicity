@@ -17,7 +17,7 @@ import os
 
 
 def get_version():
-    return '0.3'
+    return '0.4'
 
 
 def setup_country_swap():
@@ -337,7 +337,7 @@ def escape_quotes( s ):
 def gather_info( g, indi ):
     global ancestors
 
-    line_break = '\\nn'
+    line_break = '\\n'
 
     info = get_basic_info( indi )
 
