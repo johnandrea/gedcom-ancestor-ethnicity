@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.12'
+    return '0.13'
 
 
 def country_swap( s ):
@@ -131,7 +131,7 @@ def get_program_options():
     results['libpath'] = args.libpath
 
     # reverse the logic to this is on by default
-    results['swapcountry'] = not args.keepcountry
+    results['swap country'] = not args.keepcountry
 
     value = args.thick
     if value:
@@ -367,7 +367,7 @@ def gather_info( g, indi ):
     country = ''
     if info['place']:
        country = info['place'].split(',')[-1].strip()
-       if options['swapcountry']:
+       if options['swap country']:
           country = country_swap( country )
     info['country'] = country
     #if country:
