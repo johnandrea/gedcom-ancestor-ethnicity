@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.36'
+    return '0.37'
 
 
 def country_swap( s ):
@@ -451,15 +451,17 @@ def compute_childs_ethnicity( list_of_e, n_parents ):
     return results
 
 
-def ancestor_ethnicity( indi ):
+def ancestor_ethnicity( indi, indent ):
     global ancestors
+
+    if options['debug']:
+       print( '', file=sys.stderr )
+       print( indent, 'entering eth for', indi, ancestors[indi]['name'], file=sys.stderr )
 
     fam = ancestors[indi]['famc']
     if fam:
        if options['debug']:
-          print( '', file=sys.stderr )
-          print( 'getting eth for', indi, ancestors[indi]['name'], file=sys.stderr )
-          print( '    within fam', fam, file=sys.stderr )
+          print( indent, '   within fam', fam, file=sys.stderr )
 
        ethnicity = dict()
        has_place = dict()
@@ -472,7 +474,11 @@ def ancestor_ethnicity( indi ):
 
               has_indi[partner] = partner_indi
 
-              ethnicity[partner] = ancestor_ethnicity( partner_indi )
+              ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + '   ' )
+              if options['debug']:
+                 print( '', file=sys.stderr )
+                 print( indent, 'return from', indi, ancestors[partner_indi]['name'], file=sys.stderr )
+                 print( indent, '   as', partner, file=sys.stderr )
 
               place = ancestors[partner_indi]['country']
               if place:
@@ -482,7 +488,9 @@ def ancestor_ethnicity( indi ):
                  has_ethnicity[partner] = True
 
        if options['debug']:
-          print( '     after parent loop', ethnicity[partner], file=sys.stderr )
+          print( '', file=sys.stderr )
+          print( indent, 'back to', indi, ancestors[indi]['name'], file=sys.stderr )
+          print( indent, '   after parent loop', ethnicity[partner], file=sys.stderr )
 
        e = [[]]
 
@@ -543,9 +551,12 @@ def ancestor_ethnicity( indi ):
        e = [[]]
        if country:
           e = [[100.0, country]]
+       if options['debug']:
+          print( '', file=sys.stderr )
+          print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
 
     if options['debug']:
-       print( '    saving and returning', e, file=sys.stderr )
+       print( indent, '   saving and returning', e, file=sys.stderr )
 
     # save for final display
     ancestors[indi]['ethnicity'] = e
@@ -560,7 +571,7 @@ def setup_ethnicity( indi ):
     # start person has already had enthnicity updated
     # the return here would be for the child of the start,
     # i.e. not required
-    ancestor_ethnicity( indi )
+    ancestor_ethnicity( indi, '' )
 
 
 # for dot files
