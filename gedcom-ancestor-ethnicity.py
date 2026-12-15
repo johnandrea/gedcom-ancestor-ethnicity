@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.8'
+    return '0.9'
 
 
 def country_swap( s ):
@@ -261,13 +261,13 @@ def get_basic_info( indi ):
     return results
 
 
-def draw_family( child_tag, fam, partner_keys, parents ):
+def draw_family( child_tag, fam, parents ):
     fam_tag = make_dot_ftag( fam )
 
     out = fam_tag + ' [label="'
 
     first = True
-    for partner in partner_keys:
+    for partner in partner_types:
         if parents[partner]:
            indi = parents[partner]
            out += '<' + make_dot_itag( indi ) + '>'
@@ -304,14 +304,12 @@ def draw_person( indi ):
 
 
 def output_ancestors( child_tag, child ):
-    partners = [ 'husb', 'wife' ]
-
     fam = ancestors[child]['famc']
     if fam:
         fam_tag = make_dot_ftag( fam )
 
         parents = dict()
-        for partner in partners:
+        for partner in partner_types:
             parents[partner] = None
             if partner in data[fkey][fam]:
                parents[partner] = data[fkey][fam][partner][0]
@@ -319,10 +317,10 @@ def output_ancestors( child_tag, child ):
         # skip the weird condition where family is set but no parents
         if parents:
            # connect family to child
-           draw_family( child_tag, fam, partners, parents )
+           draw_family( child_tag, fam, parents )
 
            # continue backwards
-           for partner in partners:
+           for partner in parents:
                if parents[partner]:
                   # parents will connect back to this person as the child
                   tag = fam_tag + ':' + make_dot_itag( parents[partner] )
@@ -385,7 +383,7 @@ def gather_info( g, indi ):
 
 def setup_ancestors( g, family ):
     if family:
-       for partner in [ 'husb', 'wife' ]:
+       for partner in partner_types:
            if partner in data[fkey][family]:
               indi = data[fkey][family][partner][0]
               gather_info( g, indi )
@@ -402,6 +400,15 @@ def setup_individuals( g, indi ):
 
 def ancestor_ethnicity( indi ):
     global ancestors
+    fam = ancestors[indi]['famc']
+    if fam:
+       for partner in partner_types:
+           if partner in data[fkey][fam]:
+              ancestor_ethnicity( data[fkey][fam][partner][0] )
+    else:
+       # top of the tree
+       #print( 'tree top', ancestors[indi]['name'], file=sys.stderr )
+       print( 'tree top', indi, file=sys.stderr )
 
 def setup_ethnicity( indi ):
     global ancestors
@@ -415,6 +422,9 @@ readgedcom = load_my_module( 'readgedcom', options['libpath'] )
 
 ikey = readgedcom.PARSED_INDI
 fkey = readgedcom.PARSED_FAM
+
+# this is used throughout
+partner_types = [ 'husb', 'wife' ]
 
 data = readgedcom.read_file( options['infile'] )
 
