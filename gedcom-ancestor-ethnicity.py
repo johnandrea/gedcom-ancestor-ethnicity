@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.10'
+    return '0.11'
 
 
 def country_swap( s ):
@@ -262,6 +262,15 @@ def get_basic_info( indi ):
 
     return results
 
+def show_ethnicity( items ):
+    # might not add up to 100
+    out = ''
+    if items:
+       out += '\\n'
+       for item in items:
+           out += str(round( item[0] )) + '% ' + item[1]
+    return out
+
 
 def draw_family( child_tag, fam, parents ):
     fam_tag = make_dot_ftag( fam )
@@ -274,6 +283,7 @@ def draw_family( child_tag, fam, parents ):
            indi = parents[partner]
            out += '<' + make_dot_itag( indi ) + '>'
            out += ancestors[indi]['display']
+           out += show_ethnicity( ancestors[indi]['ethnicity'] )
         else:
            out += '<0>'
         if first:
@@ -300,6 +310,7 @@ def draw_person( indi ):
     out = '<' + tag + '>'
     out += ' [label="<i>'
     out += ancestors[indi]['display']
+    out += show_ethnicity( ancestors[indi]['ethnicity'] )
     out += '"];'
     print( out )
     return tag
@@ -358,10 +369,11 @@ def gather_info( g, indi ):
        country = info['place'].split(',')[-1].strip()
        if options['swapcountry']:
           country = country_swap( country )
-    if country:
-       # debugging for the swap
-       print( info['place'], '=>', country, file=sys.stderr )
     info['country'] = country
+    #if country:
+    #   # debugging for the swap
+    #   print( info['place'], '=>', country, file=sys.stderr )
+
 
     # make what will be shown on the chart
     display = str(g)
@@ -380,7 +392,7 @@ def gather_info( g, indi ):
     info['display'] = display
 
     # get ready
-    info['ethnicities'] = []
+    info['ethnicity'] = []
 
     ancestors[indi] = info
 
@@ -411,8 +423,9 @@ def ancestor_ethnicity( indi ):
               ancestor_ethnicity( data[fkey][fam][partner][0] )
     else:
        # top of the tree
-       print( 'tree top', ancestors[indi]['name'], file=sys.stderr )
-       #print( 'tree top', indi, file=sys.stderr )
+       country = ancestors[indi]['country']
+       if country:
+          ancestors[indi]['ethnicity'].append([ 100, country ])
 
 def setup_ethnicity( indi ):
     global ancestors
