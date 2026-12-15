@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.37'
+    return '0.38'
 
 
 def country_swap( s ):
@@ -495,14 +495,19 @@ def ancestor_ethnicity( indi, indent ):
        e = [[]]
 
        if len( has_ethnicity ) == 0:
+          if options['debug']:
+             print( indent, '   nothing from parents', file=sys.stderr )
           # nothing from either parent
           # see if this person can get its own estimate
           country = ancestors[indi]['country']
           if country:
              e = [[ 100.0, country ]]
-             #print( 'setting from country rather than parents', indi, file=sys.stderr ) #debug
+             if options['debug']:
+                print( indent, '   setting via', country, file=sys.stderr )
 
        elif len( has_ethnicity ) == 1:
+          if options['debug']:
+             print( indent, '   one parent', file=sys.stderr )
           # one parent has none, which one
           missing_e = ''
           other = ''
@@ -513,6 +518,8 @@ def ancestor_ethnicity( indi, indent ):
                  missing_e = partner
 
           if options['born close']:
+             if options['debug']:
+                print( indent, '   try born-close on parents', file=sys.stderr )
              # if one partner doesn't have an ethnicity,
              # assume the birth location of the other on the chance that they
              # were born in the same country
@@ -521,17 +528,23 @@ def ancestor_ethnicity( indi, indent ):
              if other in has_place:
                 country = has_place[other]
              if country:
+                if options['debug']:
+                   print( indent, '   country via parent', other, 'as', country, file=sys.stderr )
                 e = [ [100.0, country] ]
                 ethnicity[missing_e] = e
                 has_ethnicity[missing_e] = True
                 # also, set that parent to have this for the final display
                 if missing_e in has_indi:
+                   if options['debug']:
+                      print( indent, '   update parent', missing_e, file=sys.stderr )
                    missing_indi = has_indi[missing_e]
                    ancestors[missing_indi]['ethnicity'] = e
                    #print( 'setting parent from other', missing_indi, file=sys.stderr ) #debug
 
        # try again for both
        if len( has_ethnicity ) == 2:
+          if options['debug']:
+             print( indent, '   both parents', file=sys.stderr )
           # good, both parents
           n = 0
           from_parents = []
