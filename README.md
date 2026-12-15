@@ -1,7 +1,5 @@
 # gedcom-ancestor-ethnicity
-Convert a genealogy gedcom file into a display of ancestor
-ethnicities based on the birth location of ancestors.
-Each person gets a list of ethniclty percentages.
+Convert a genealogy gedcom file into a display of ancestor ethnicities based on the birth location of ancestors. Each person gets a list of ethnicity percentages.
 
 ## Display ##
 
@@ -16,12 +14,11 @@ Display version number then exit.
 
 --debug
 
-Putput to stderr, messages about the path of the ancestry determination. 
+Output to stderr, messages about the path of the ancestry determination. 
 
 --reverse
 
-In dot format output, reverse the direction of the parent to child links in order to
-flip the orientation of the whole graph.
+In dot format output, reverse the direction of the parent to child links in order to flip the orientation of the whole graph.
 
 --thick
 
@@ -39,8 +36,7 @@ The person selection is required.
   
 The tag in the gedcom file used to match the specified person. Default is xref which is the gedcom individual identifier.
   When using a non-xref tag, the given personid value must match exactly the value in the gedcom file. The match makes
-  use of the readgedcom function find_individuals so an id name such as birth.date may be used or for a custom event such as
-  event.extraref If more than one match is found the first (unordered) one is taken.
+  use of the readgedcom function find_individuals so an id name such as birth.date may be used or for a custom event such as event.extraref If more than one match is found the first (unordered) one is taken.
 
 --names 
 
@@ -60,8 +56,7 @@ Include gender in the display. isabled by default for annonimity.
 
 --keepcountry
 
-Prevent the special case country names swapping. Currently, "Syria"
-changes to "Lebanon".
+Prevent the special case country names swapping. Currently, "Syria" changes to "Lebanon".
 
 --libpath=directory-containing-readgedcom
 
