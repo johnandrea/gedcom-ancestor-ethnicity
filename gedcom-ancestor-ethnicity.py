@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.32'
+    return '0.34'
 
 
 def country_swap( s ):
@@ -430,10 +430,9 @@ def setup_individuals( g, indi ):
     setup_ancestors( g+1, ancestors[indi]['famc'] )
 
 
-def compute_childs_ethnicity( list_of_e ):
+def compute_childs_ethnicity( list_of_e, n_parents ):
     # a child gets half from each parent
-    # in this case if one of the parents supplied nothing,
-    # what happens to the otther 50%
+    # But if only one parent is supplying data, then make it 100%
     results = []
     by_country = dict()
     for e in list_of_e:
@@ -441,7 +440,7 @@ def compute_childs_ethnicity( list_of_e ):
            country = e[1]
            if country not in by_country:
               by_country[country] = 0.0
-           by_country[country] += e[0]/2.0
+           by_country[country] += e[0] / n_parents
     for country in by_country:
         results.append( [by_country[country], country] )
     return results
@@ -514,13 +513,16 @@ def ancestor_ethnicity( indi ):
        # try again for both
        if len( has_ethnicity ) == 2:
           # good, both parents
+          n = 0
           from_parents = []
           for partner in partner_types:
               if partner in ethnicity:
-                 for e in ethnicity[partner]:
-                     from_parents.append( e )
+                 if is_list_of_lists_non_empty( ethnicity[partner] ):
+                    n += 1
+                    for e in ethnicity[partner]:
+                        from_parents.append( e )
 
-          e = compute_childs_ethnicity( from_parents )
+          e = compute_childs_ethnicity( from_parents, n )
 
     else:
        # top of the tree
