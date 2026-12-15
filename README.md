@@ -40,19 +40,19 @@ The tag in the gedcom file used to match the specified person. Default is xref w
 
 --names 
 
-Include names in the display. Disabled by default for annonimity.
+Include names in the display. Disabled by default for anonymity.
   
 --dates
   
-Include birth and death years in the display. Disabled by default for annonimity.
+Include birth and death years in the display. Disabled by default for anonymity.
 
 --places
 
-Include birth places in the display. Disabled by default for annonimity.
+Include birth places in the display. Disabled by default for anonymity.
 
 --genders
 
-Include gender in the display. Disabled by default for annonimity.
+Include gender in the display. Disabled by default for anonymity.
 
 --keepcountry
 
