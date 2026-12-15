@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.44'
+    return '1.0'
 
 
 def country_swap( s ):
