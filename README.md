@@ -88,7 +88,6 @@ DOT: https://graphviz.org/doc/info/lang.html
   
 ## Future ##
 
-- Don't let percentges get less than 1
 - Check for loops
 - Colour country names
 - Handle more country swaps, i.e. "England, UK" to "England"
