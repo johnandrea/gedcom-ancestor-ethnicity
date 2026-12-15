@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.41.1'
+    return '0.41.2'
 
 
 def country_swap( s ):
@@ -529,17 +529,16 @@ def ancestor_ethnicity( indi, indent ):
                 country = has_place[other]
              if country:
                 if options['debug']:
-                   print( indent, '   country via parent', other, 'as', country, file=sys.stderr )
+                   print( indent, '      country via parent', other, 'as', country, file=sys.stderr )
                 e = [ [100.0, country] ]
                 ethnicity[missing_e] = e
                 has_ethnicity[missing_e] = True
                 # also, set that parent to have this for the final display
                 if missing_e in has_indi:
                    if options['debug']:
-                      print( indent, '   update parent', missing_e, e, file=sys.stderr )
+                      print( indent, '      update parent', missing_e, e, file=sys.stderr )
                    missing_indi = has_indi[missing_e]
                    ancestors[missing_indi]['ethnicity'] = e
-                   #print( 'setting parent from other', missing_indi, file=sys.stderr ) #debug
 
        # try again for both
        if len( has_ethnicity ) == 2:
@@ -556,19 +555,23 @@ def ancestor_ethnicity( indi, indent ):
                         from_parents.append( e )
           if options['debug']:
              print( indent, '   ', from_parents, file=sys.stderr )
+             print( indent, '   about to compute for child', file=sys.stderr )
 
           e = compute_childs_ethnicity( from_parents, n )
 
     else:
        # top of the tree
+       if options['debug']:
+          print( '', file=sys.stderr )
+          print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
        country = ancestors[indi]['country']
        # a set of empty set
        e = [[]]
        if country:
           e = [[100.0, country]]
-       if options['debug']:
-          print( '', file=sys.stderr )
-          print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
+       else:
+          if options['debug']:
+             print( indent, '   no country', file=sys.stderr )
 
     if options['debug']:
        print( indent, '   saving and returning', e, file=sys.stderr )
