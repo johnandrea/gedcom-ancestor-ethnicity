@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.20'
+    return '0.21'
 
 
 def country_swap( s ):
@@ -274,7 +274,8 @@ def show_ethnicity( items ):
     if items:
        out += '\\n'
        for item in items:
-           out += str(round( item[0] )) + '% ' + item[1]
+           if item:
+              out += str(round(item[0])) + '% ' + item[1]
     return out
 
 
@@ -429,8 +430,8 @@ def compute_childs_ethnicity( list_of_e ):
         if e:
            country = e[1]
            if country not in by_country:
-              by_country[country] = 0
-           by_country[country] += e[0]/2
+              by_country[country] = 0.0
+           by_country[country] += e[0]/2.0
     for country in by_country:
         results.append( [by_country[country], country] )
     return results
@@ -449,7 +450,7 @@ def ancestor_ethnicity( indi ):
               partner_indi = data[fkey][fam][partner][0]
               ethnicity[partner] = ancestor_ethnicity( partner_indi )
 
-              place = ancestors[partner_indi]['place']
+              place = ancestors[partner_indi]['country']
               if place:
                  has_place[partner] = place
 
@@ -465,14 +466,30 @@ def ancestor_ethnicity( indi ):
                 # assume the birth location of the other on the chance that they
                 # were born in the same country
                 # it's probably better than nothing coming from that one parent
-                print( 'will use "born close"', file=sys.stderr ) #debug
-                # so which one is missing
 
+                # so which one is missing
+                missing_e = ''
+                other = ''
+                for partner in partner_types:
+                    if partner in has_ethnicity:
+                       other = partner
+                    else:
+                       missing_e = partner
+
+                # replace the empty one
+                if has_place[other]:
+                   # list of list
+                   e = [ [100.0,has_place[other]] ]
+                   ethnicity[missing_e] = e
+                   # don't bother updating the ancestor list
+                   #ancestors[the-missing-id]['ethnicity'] = e
+                #print( 'will use "born close"', missing_e, e, file=sys.stderr ) #debug
 
        from_parents = []
        for partner in partner_types:
-           for e in ethnicity[partner]:
-               from_parents.append( e )
+           if partner in ethnicity:
+              for e in ethnicity[partner]:
+                  from_parents.append( e )
 
        e = compute_childs_ethnicity( from_parents )
 
@@ -482,7 +499,7 @@ def ancestor_ethnicity( indi ):
        # a set of empty set
        e = [[]]
        if country:
-          e = [[100, country]]
+          e = [[100.0, country]]
 
     ancestors[indi]['ethnicity'] = e
     return e
@@ -491,8 +508,10 @@ def ancestor_ethnicity( indi ):
 def setup_ethnicity( indi ):
     global ancestors
     e = ancestor_ethnicity( indi )
+    print( 'start', e, file=sys.stderr )
     e = compute_childs_ethnicity( e )
-    ancestors[indi]['ethnicity'].append( e )
+    print( 'then', e, file=sys.stderr )
+    ancestors[indi]['ethnicity'] = e
 
 
 options = get_program_options()
