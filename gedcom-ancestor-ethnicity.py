@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.25'
+    return '0.26'
 
 
 def country_swap( s ):
@@ -393,7 +393,7 @@ def gather_info( g, indi ):
     # make what will be shown on the chart
     display = str(g)
     if options['gender']:
-       display += line_break + info['sex']
+       display += line_break + info['gender']
     if options['name']:
        display += line_break + escape_quotes( info['unicode name'] )
     if options['dates']:
