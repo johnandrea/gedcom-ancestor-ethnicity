@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.19'
+    return '0.20'
 
 
 def country_swap( s ):
@@ -456,8 +456,8 @@ def ancestor_ethnicity( indi ):
               if ethnicity:
                  has_ethnicity[partner] = partner_indi
 
-       if len( has_ethnicity ) < 2:
-          # at least one of them is empty
+       if 0 < len( has_ethnicity ) < 2:
+          # one of them is empty
           # if a person has a birth place its ethnicity has already been computed
           if len( has_place ) > 0:
              if options['born close']:
@@ -466,6 +466,8 @@ def ancestor_ethnicity( indi ):
                 # were born in the same country
                 # it's probably better than nothing coming from that one parent
                 print( 'will use "born close"', file=sys.stderr ) #debug
+                # so which one is missing
+
 
        from_parents = []
        for partner in partner_types:
