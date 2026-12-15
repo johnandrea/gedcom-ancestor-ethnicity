@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.39'
+    return '0.40'
 
 
 def country_swap( s ):
@@ -150,7 +150,7 @@ def get_program_options():
     if value:
        results['thick'] += value
 
-    # this can't be enabled, for now
+    # this can't be disabled, for now
     # see where its used for a description
     results['born close'] = True
 
