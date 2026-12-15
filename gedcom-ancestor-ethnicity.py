@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.7'
+    return '0.8'
 
 
 def country_swap( s ):
@@ -400,9 +400,13 @@ def setup_individuals( g, indi ):
     setup_ancestors( g+1, ancestors[indi]['famc'] )
 
 
-def add_ethnicity( indi ):
+def ancestor_ethnicity( indi ):
     global ancestors
-    ancestors[indi]['ethnicities'].append( [100, 'local'] )
+
+def setup_ethnicity( indi ):
+    global ancestors
+    ancestor_ethnicity( indi )
+    #ancestors[indi]['ethnicities'].append( [100, 'local'] )
 
 
 options = get_program_options()
@@ -425,7 +429,7 @@ if data_ok():
          sys.exit(1)
       else:
          setup_individuals( 0, indi )
-         add_ethnicity( indi )
+         setup_ethnicity( indi )
          dot_header()
          dot_setup( options['thick'] )
          output( indi )
