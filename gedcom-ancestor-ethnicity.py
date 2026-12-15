@@ -2,7 +2,7 @@
 
 """
 Convert a genealogy gedcom file into a display of ancestor
-ethnicities based on the birth location) of ancestors. 
+ethnicities based on the birth location) of ancestors.
 Each person gets a list of ethniclty percentages.
 
 This code is released under the MIT License: https://opensource.org/licenses/MIT
@@ -18,12 +18,14 @@ import os
 
 
 def get_version():
-    return '0.5'
+    return '0.6'
 
 
 def country_swap( s ):
     if s == 'Syria':
        return 'Lebanon'
+    if s == 'UK':
+       return 'England'
     return s
 
 
@@ -344,9 +346,18 @@ def gather_info( g, indi ):
 
     # added value
     info['g'] = g  #generation
-    info['famc'] = None
+
+    info['famc'] = None #family id of parents
     if 'famc' in data[ikey][indi]:
        info['famc'] = data[ikey][indi]['famc'][0]
+
+    country = ''
+    if info['place']:
+       country = info['place'].split(',')[-1].strip()
+       if options['swapcountry']:
+          country = country_swap( country )
+    print( info['place'], '=>', country, file=sys.stderr )
+    info['country'] = country
 
     # make what will be shown on the chart
     display = str(g)
@@ -358,6 +369,9 @@ def gather_info( g, indi ):
        display += line_break + info['dates']
     if options['place']:
        display += line_break + escape_quotes( info['place'] )
+
+    # while debugging, show the computed country
+    display += line_break + 'country:' + info['country']
 
     info['display'] = display
 
