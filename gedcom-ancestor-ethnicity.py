@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.41.3'
+    return '0.41.4'
 
 
 def country_swap( s ):
@@ -456,7 +456,7 @@ def ancestor_ethnicity( indi, indent ):
 
     if options['debug']:
        print( '', file=sys.stderr )
-       print( indent, 'entering eth for', indi, ancestors[indi]['name'], file=sys.stderr )
+       print( indent, 'entered ancetor-eth for', indi, ancestors[indi]['name'], file=sys.stderr )
 
     fam = ancestors[indi]['famc']
     if fam:
