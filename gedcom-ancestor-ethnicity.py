@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.23'
+    return '0.24'
 
 
 def country_swap( s ):
@@ -29,6 +29,14 @@ def country_swap( s ):
     if s == 'UK':
        return 'England'
     return s
+
+
+def is_list_of_lists_non_empty( l_of_l ):
+    if l_of_l:
+       for l in l_of_l:
+           if l:
+              return True
+    return False
 
 
 def load_my_module( module_name, relative_path ):
@@ -271,8 +279,8 @@ def show_ethnicity( items ):
     # might not add up to 100
     # should this be sorted by percentage or country: could be an option
     out = ''
-    delim = ''
-    if items:
+    if is_list_of_lists_non_empty( items ):
+       delim = ''
        out += line_break
        for item in items:
            if item:
@@ -457,7 +465,7 @@ def ancestor_ethnicity( indi ):
               if place:
                  has_place[partner] = place
 
-              if ethnicity:
+              if is_list_of_lists_non_empty( ethnicity[partner] ):
                  has_ethnicity[partner] = True
 
        if 0 < len( has_ethnicity ) < 2:
