@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.11'
+    return '0.12'
 
 
 def country_swap( s ):
@@ -387,7 +387,8 @@ def gather_info( g, indi ):
        display += line_break + escape_quotes( info['place'] )
 
     # while debugging, show the computed country
-    display += line_break + 'country:' + info['country']
+    if country:
+       display += line_break + 'country:' + info['country']
 
     info['display'] = display
 
