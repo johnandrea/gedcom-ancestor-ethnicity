@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.15'
+    return '0.16'
 
 
 def country_swap( s ):
@@ -435,10 +435,12 @@ def ancestor_ethnicity( indi ):
 
               ancestor_ethnicity( partner_indi )
 
-       if options['born close']:
-          # if one partner doesn't have an ethnicity,
-          # assume the birth location of the other
-          print( 'will use "born close"', file=sys.stderr ) #debug
+       if len( places ) < 2:
+          # if a person has a birth place its etnocity has already been computed
+          if options['born close']:
+             # if one partner doesn't have an ethnicity,
+             # assume the birth location of the other
+             print( 'will use "born close"', file=sys.stderr ) #debug
 
     else:
        # top of the tree
