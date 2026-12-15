@@ -300,7 +300,12 @@ def show_ethnicity( items ):
        out += line_break
        for item in items:
            if item:
-              out += delim + str(round(item[0])) + '% ' + item[1]
+              percent = round( item[0] )
+              if percent < 1:
+                 percent = 1
+              if percent > 100:
+                 percent = 100
+              out += delim + str(percent) + '% ' + item[1]
               delim = line_break
     return out
 
