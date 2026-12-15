@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.30'
+    return '0.31'
 
 
 def country_swap( s ):
@@ -402,8 +402,8 @@ def gather_info( g, indi ):
        display += line_break + escape_quotes( info['place'] )
 
     # while debugging, show the birth place
-    if country:
-       display += line_break + 'born:' + country
+    #if country:
+    #   display += line_break + 'born:' + country
 
     info['display'] = display
 
@@ -481,7 +481,7 @@ def ancestor_ethnicity( indi ):
           country = ancestors[indi]['country']
           if country:
              e = [[ 100.0, country ]]
-             print( 'setting from country rather than parents', indi, file=sys.stderr ) #debug
+             #print( 'setting from country rather than parents', indi, file=sys.stderr ) #debug
 
        elif len( has_ethnicity ) == 1:
           # one parent has none, which one
@@ -509,7 +509,7 @@ def ancestor_ethnicity( indi ):
                 if missing_e in has_indi:
                    missing_indi = has_indi[missing_e]
                    ancestors[missing_indi]['ethnicity'] = e
-                   print( 'setting parent from other', missing_indi, file=sys.stderr ) #debug
+                   #print( 'setting parent from other', missing_indi, file=sys.stderr ) #debug
 
        # try again for both
        if len( has_ethnicity ) == 2:
