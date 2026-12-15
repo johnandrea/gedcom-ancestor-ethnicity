@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.24'
+    return '0.25'
 
 
 def country_swap( s ):
@@ -403,7 +403,7 @@ def gather_info( g, indi ):
 
     # while debugging, show the computed country
     if country:
-       display += line_break + 'country:' + info['country']
+       display += line_break + 'born:' + info['country']
 
     info['display'] = display
 
@@ -530,11 +530,10 @@ def ancestor_ethnicity( indi ):
 
 def setup_ethnicity( indi ):
     global ancestors
-    e = ancestor_ethnicity( indi )
-    print( 'start', e, file=sys.stderr )
-    e = compute_childs_ethnicity( e )
-    print( 'then', e, file=sys.stderr )
-    ancestors[indi]['ethnicity'] = e
+    # start person has already had enthnicity updated
+    # the return here would be for the child of the start,
+    # i.e. not required
+    ancestor_ethnicity( indi )
 
 
 # for dot files
