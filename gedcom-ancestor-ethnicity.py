@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.21'
+    return '0.22'
 
 
 def country_swap( s ):
@@ -271,11 +271,13 @@ def show_ethnicity( items ):
     # might not add up to 100
     # should this be sorted by percentage or country: could be an option
     out = ''
+    delim = ''
     if items:
-       out += '\\n'
+       out += line_break
        for item in items:
            if item:
-              out += str(round(item[0])) + '% ' + item[1]
+              out += delim + str(round(item[0])) + '% ' + item[1]
+              delim = line_break
     return out
 
 
@@ -359,8 +361,6 @@ def escape_quotes( s ):
 
 def gather_info( g, indi ):
     global ancestors
-
-    line_break = '\\n'
 
     info = get_basic_info( indi )
 
@@ -513,6 +513,9 @@ def setup_ethnicity( indi ):
     print( 'then', e, file=sys.stderr )
     ancestors[indi]['ethnicity'] = e
 
+
+# for dot files
+line_break = '\\n'
 
 options = get_program_options()
 
