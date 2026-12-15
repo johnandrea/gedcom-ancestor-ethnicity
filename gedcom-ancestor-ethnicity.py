@@ -3,7 +3,7 @@
 """
 Convert a genealogy gedcom file into a display of ancestor
 ethnicities based on the birth location of ancestors.
-Each person gets a list of ethniclty percentages.
+Each person gets a list of ethniclty percentages and generation count from the start person.
 
 This code is released under the MIT License: https://opensource.org/licenses/MIT
 Copyright (c) 2026 John A. Andrea
@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.42.1'
+    return '0.43'
 
 
 def country_swap( s ):
@@ -26,12 +26,14 @@ def country_swap( s ):
        return 'Lebanon'
     # this one doesn't really belong
     # but my test data has mistakes
-    if s == 'UK':
-       return 'England'
+    #if s == 'UK':
+    #   return 'England'
     return s
 
 
 def is_list_of_lists_non_empty( l_of_l ):
+    # Input is a list of lists such as [[]] - which is empty
+    # or [ [10,"Ca"], [20,"Uk"] ] -which is non-empty
     if l_of_l:
        for l in l_of_l:
            if l:
@@ -158,7 +160,8 @@ def get_program_options():
 
 
 def find_person( person, item ):
-    # it is possible that the selected person is not found
+    # Return the indi identifier of the selected person.
+    # It is possible that the selected person is not found
     result = None
 
     if item == 'xref':
@@ -185,6 +188,7 @@ def find_person( person, item ):
 
 
 def data_ok():
+    # Check that the input parsed data is of the expected formt.
     result = False
     # it is possible to have a tree with no families,
     # but individuals are required
@@ -199,6 +203,7 @@ def data_ok():
 
 
 def options_ok( options ):
+    # Check that the selected options are usable
     result = True
     if options['format'] != 'dot':
        print( 'Only supporting dot format', file=sys.stderr )
@@ -208,6 +213,7 @@ def options_ok( options ):
 
 def dot_header():
     print( 'digraph family {' )
+    print( '// Created with gedcom-ancestor-ethnicity ' + get_version() )
 
 
 def dot_setup( thickness ):
@@ -229,10 +235,10 @@ def make_dot_ftag( n ):
 
 
 def get_basic_info( indi ):
-    # return dict
+    # Return dict of persons info: name, dates, location, etc.
     # dates could be one of ( birth - death ) or (birth-) or (-death)
     # or empty string if both dates are empty
-    # where location is birth location or empty string
+    # location is birth location or empty string
 
     results = dict()
 
@@ -281,8 +287,13 @@ def get_basic_info( indi ):
 
 
 def show_ethnicity( items ):
-    # might not add up to 100
-    # should this be sorted by percentage or country: could be an option
+    # Return a string of the enthnicity list
+    # Input such as [ [50, 'France'], [20, 'Spain'], [30, 'England'] ]
+    # Becomes  '50% France newline 20% Spain newline 30% England'
+    #
+    # Might not add up to 100
+    # Should this be sorted by percentage or country: could be an option
+
     out = ''
     if is_list_of_lists_non_empty( items ):
        delim = ''
@@ -295,6 +306,8 @@ def show_ethnicity( items ):
 
 
 def draw_family( child_tag, fam, parents ):
+    # Output the family to the DOT file
+
     fam_tag = make_dot_ftag( fam )
 
     out = fam_tag + ' [label="'
@@ -328,6 +341,8 @@ def draw_family( child_tag, fam, parents ):
 
 
 def draw_person( indi ):
+    # Output the person to the DOT file
+
     tag = make_dot_itag( indi )
     out = '<' + tag + '>'
     out += ' [label="<i>'
@@ -339,6 +354,8 @@ def draw_person( indi ):
 
 
 def output_ancestors( child_tag, child ):
+    # Run through ancestors to output each family
+
     fam = ancestors[child]['famc']
     if fam:
         fam_tag = make_dot_ftag( fam )
@@ -361,19 +378,22 @@ def output_ancestors( child_tag, child ):
                   tag = fam_tag + ':' + make_dot_itag( parents[partner] )
                   output_ancestors( tag, parents[partner] )
 
-
 def output( picked_person ):
+    # Start outputing
     tag = draw_person( picked_person )
     output_ancestors( tag + ':i', picked_person )
 
 
 def escape_quotes( s ):
-    # needs work ?
-    return s.replace( '"', '!' )
+    # Handle the names and locations which will be embedded in quoted strings
+    # in the output file
+    # Maybe use an encoded double quote character rather than the single quote
+    return s.replace( '"', "'" )
 
 
 def gather_info( g, indi ):
     global ancestors
+    # Collect info for each ancestor
 
     info = get_basic_info( indi )
 
@@ -394,7 +414,6 @@ def gather_info( g, indi ):
     #   # debugging for the swap
     #   print( info['place'], '=>', country, file=sys.stderr )
 
-
     # make what will be shown on the chart
     display = str(g)
     if options['genders']:
@@ -406,19 +425,16 @@ def gather_info( g, indi ):
     if options['places']:
        display += line_break + escape_quotes( info['place'] )
 
-    # while debugging, show the birth place
-    #if country:
-    #   display += line_break + 'born:' + country
-
     info['display'] = display
 
-    # get ready
+    # get ready for the computed values
     info['ethnicity'] = []
 
     ancestors[indi] = info
 
 
 def setup_ancestors( g, family ):
+    # Start collecting basic info
     if family:
        for partner in partner_types:
            if partner in data[fkey][family]:
@@ -429,14 +445,14 @@ def setup_ancestors( g, family ):
 
 def setup_individuals( g, indi ):
     global ancestors
-    # gather and format information for every ancestor, indexed by id
+    # Gather and format information for every ancestor, indexed by id
 
     gather_info( g, indi )
     setup_ancestors( g+1, ancestors[indi]['famc'] )
 
 
 def compute_childs_ethnicity( list_of_e, n_parents ):
-    # a child gets half from each parent
+    # A child gets half from each parent
     # But if only one parent is supplying data, then make it 100%
     results = []
     by_country = dict()
@@ -453,6 +469,10 @@ def compute_childs_ethnicity( list_of_e, n_parents ):
 
 def ancestor_ethnicity( indi, indent ):
     global ancestors
+    # Compute the enthnicity for each person.
+    # Working from oldest to newest, carrying the oldest down through the descandants
+
+    more_indent = '  '
 
     if options['debug']:
        print( '', file=sys.stderr )
@@ -461,7 +481,9 @@ def ancestor_ethnicity( indi, indent ):
     fam = ancestors[indi]['famc']
     if fam:
        if options['debug']:
-          print( indent, '   within fam', fam, file=sys.stderr )
+          print( indent, more_indent, 'within fam', fam, file=sys.stderr )
+
+       # examine the input person's parents
 
        ethnicity = dict()
        has_place = dict()
@@ -474,11 +496,13 @@ def ancestor_ethnicity( indi, indent ):
 
               has_indi[partner] = partner_indi
 
-              ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + '   ' )
+              # what was supplied by the older generation
+
+              ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + more_indent + ' ')
               if options['debug']:
                  print( '', file=sys.stderr )
                  print( indent, 'return from', partner, indi, ancestors[partner_indi]['name'], file=sys.stderr )
-                 print( indent, '   with', ethnicity[partner], file=sys.stderr )
+                 print( indent, more_indent, 'with', ethnicity[partner], file=sys.stderr )
 
               place = ancestors[partner_indi]['country']
               if place:
@@ -490,34 +514,35 @@ def ancestor_ethnicity( indi, indent ):
        if options['debug']:
           print( '', file=sys.stderr )
           print( indent, 'back to', indi, ancestors[indi]['name'], file=sys.stderr )
-          print( indent, '   after parent loop', ethnicity, file=sys.stderr )
+          print( indent, more_indent, 'after parent loop', ethnicity, file=sys.stderr )
+
+       # start with nothing for this person
 
        e_for_indi = [[]]
 
        if len( has_ethnicity ) == 0:
           if options['debug']:
-             print( indent, '   nothing from parents', file=sys.stderr )
+             print( indent, more_indent, 'nothing from parents', file=sys.stderr )
           # nothing from either parent
           # see if this person can get its own estimate
           country = ancestors[indi]['country']
           if country:
              e_for_indi = [[ 100.0, country ]]
              if options['debug']:
-                print( indent, '   setting via', country, file=sys.stderr )
+                print( indent, more_indent, 'setting via', country, file=sys.stderr )
           else:
              if options['debug']:
-                print( indent, '   no birth country', file=sys.stderr )
-
+                print( indent, more_indent, 'no birth country', file=sys.stderr )
 
        else:
           if options['debug']:
-             print( indent, '   at least one parent gave ethnicity', file=sys.stderr )
+             print( indent, more_indent, 'at least one parent gave ethnicity', file=sys.stderr )
 
           if len( has_ethnicity ) == 1:
              if options['debug']:
-                print( indent, '   only one parent', file=sys.stderr )
+                print( indent, more_indent, 'only one parent', file=sys.stderr )
 
-             # one parent has none, which one
+             # one parent has none, figure out which one
              missing_e = ''
              other = ''
              for partner in partner_types:
@@ -528,34 +553,33 @@ def ancestor_ethnicity( indi, indent ):
 
              if options['born close']:
                 if options['debug']:
-                   print( indent, '   try born-close on parents', file=sys.stderr )
-                # if one partner doesn't have an ethnicity,
+                   print( indent, more_indent, 'try born-close on parents', file=sys.stderr )
+                # If one partner doesn't have an ethnicity,
                 # assume the birth location of the other on the chance that they
                 # were born in the same country
-                # it's probably better than nothing coming from that one parent
+                # It's probably better than nothing coming from that one parent
                 country = ''
                 if other in has_place:
                    country = has_place[other]
                 if country:
                    if options['debug']:
-                      print( indent, '      country via parent', other, 'as', country, file=sys.stderr )
+                      print( indent, more_indent, more_indent, 'country via parent', other, 'as', country, file=sys.stderr )
                    e = [ [100.0, country] ]
                    ethnicity[missing_e] = e
                    has_ethnicity[missing_e] = True
                    # also, set that parent to have this for the final display
                    if missing_e in has_indi:
                       if options['debug']:
-                         print( indent, '      update parent', missing_e, e, file=sys.stderr )
+                         print( indent, more_indent, more_indent, 'update parent', missing_e, e, file=sys.stderr )
                       missing_indi = has_indi[missing_e]
                       ancestors[missing_indi]['ethnicity'] = e
                 else:
                    if options['debug']:
-                      print( indent, '      no change', file=sys.stderr )
-
+                      print( indent, more_indent, more_indent, 'no change', file=sys.stderr )
 
           if len( has_ethnicity ) == 2:
              if options['debug']:
-                print( indent, '   both parents', file=sys.stderr )
+                print( indent, more_indent, 'both parents', file=sys.stderr )
              # good, both parents
 
           # at least one, and the other might have been added
@@ -568,8 +592,8 @@ def ancestor_ethnicity( indi, indent ):
                     for e in ethnicity[partner]:
                         from_parents.append( e )
           if options['debug']:
-             print( indent, '  ', n, from_parents, file=sys.stderr )
-             print( indent, '   about to compute for child', file=sys.stderr )
+             print( indent, more_indent, n, from_parents, file=sys.stderr )
+             print( indent, more_indent, 'about to compute for child', file=sys.stderr )
 
           e_for_indi = compute_childs_ethnicity( from_parents, n )
 
@@ -585,10 +609,10 @@ def ancestor_ethnicity( indi, indent ):
           e_for_indi = [[100.0, country]]
        else:
           if options['debug']:
-             print( indent, '   no country', file=sys.stderr )
+             print( indent, more_indent, 'no country', file=sys.stderr )
 
     if options['debug']:
-       print( indent, '   saving and returning', e_for_indi, file=sys.stderr )
+       print( indent, more_indent, 'saving and returning', e_for_indi, file=sys.stderr )
 
     # save for final display
     ancestors[indi]['ethnicity'] = e_for_indi
@@ -600,9 +624,7 @@ def ancestor_ethnicity( indi, indent ):
 
 def setup_ethnicity( indi ):
     global ancestors
-    # start person has already had enthnicity updated
-    # the return here would be for the child of the start,
-    # i.e. not required
+    # return value can be thrown away because it would be for the child of the start,
     ancestor_ethnicity( indi, '' )
 
 
