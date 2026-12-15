@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.22'
+    return '0.23'
 
 
 def country_swap( s ):
@@ -445,9 +445,12 @@ def ancestor_ethnicity( indi ):
        ethnicity = dict()
        has_place = dict()
        has_ethnicity = dict()
+       has_indi = dict()
        for partner in partner_types:
            if partner in data[fkey][fam]:
               partner_indi = data[fkey][fam][partner][0]
+              has_indi[partner] = partner_indi
+
               ethnicity[partner] = ancestor_ethnicity( partner_indi )
 
               place = ancestors[partner_indi]['country']
@@ -455,35 +458,47 @@ def ancestor_ethnicity( indi ):
                  has_place[partner] = place
 
               if ethnicity:
-                 has_ethnicity[partner] = partner_indi
+                 has_ethnicity[partner] = True
 
        if 0 < len( has_ethnicity ) < 2:
           # one of them is empty
           # if a person has a birth place its ethnicity has already been computed
           if len( has_place ) > 0:
-             if options['born close']:
-                # if one partner doesn't have an ethnicity,
-                # assume the birth location of the other on the chance that they
-                # were born in the same country
-                # it's probably better than nothing coming from that one parent
+             # so which one is missing
+             missing_e = ''
+             other = ''
+             for partner in partner_types:
+                 if partner in has_ethnicity:
+                    other = partner
+                 else:
+                    missing_e = partner
 
-                # so which one is missing
-                missing_e = ''
-                other = ''
-                for partner in partner_types:
-                    if partner in has_ethnicity:
-                       other = partner
-                    else:
-                       missing_e = partner
+             # possibly that missing person wasn't a tree top, but its parents
+             # had an empty ethnicity
+             country = ''
 
-                # replace the empty one
-                if has_place[other]:
-                   # list of list
-                   e = [ [100.0,has_place[other]] ]
-                   ethnicity[missing_e] = e
-                   # don't bother updating the ancestor list
-                   #ancestors[the-missing-id]['ethnicity'] = e
-                #print( 'will use "born close"', missing_e, e, file=sys.stderr ) #debug
+             if missing_e in has_place:
+                country = has_place[missing_e]
+
+             else:
+                if options['born close']:
+                   # if one partner doesn't have an ethnicity,
+                   # assume the birth location of the other on the chance that they
+                   # were born in the same country
+                   # it's probably better than nothing coming from that one parent
+
+                   # replace the empty one
+                   if other in has_place:
+                      country = has_place[other]
+
+             if country:
+                # list of list
+                e = [ [100.0,country] ]
+                ethnicity[missing_e] = e
+                # do need to update the overall list for the final display
+                # if that person exists
+                if missing_e in has_indi:
+                   ancestors[has_indi[missing_e]]['ethnicity'] = e
 
        from_parents = []
        for partner in partner_types:
