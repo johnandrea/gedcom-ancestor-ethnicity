@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.27'
+    return '0.28'
 
 
 def country_swap( s ):
@@ -457,9 +457,11 @@ def ancestor_ethnicity( indi ):
        has_place = dict()
        has_ethnicity = dict()
        has_indi = dict()
+
        for partner in partner_types:
            if partner in data[fkey][fam]:
               partner_indi = data[fkey][fam][partner][0]
+
               has_indi[partner] = partner_indi
 
               ethnicity[partner] = ancestor_ethnicity( partner_indi )
@@ -471,62 +473,52 @@ def ancestor_ethnicity( indi ):
               if is_list_of_lists_non_empty( ethnicity[partner] ):
                  has_ethnicity[partner] = True
 
-       if 0 < len( has_ethnicity ) < 2:
-          print( '', file=sys.stderr ) #debug
-          print( 'one partner missing ethnicity', file=sys.stderr ) #debug
-          # one of them is empty
-          # if a person has a birth place its ethnicity has already been computed
-          if len( has_place ) > 0:
-             print( 'a place exists', file=sys.stderr ) #debug
-             # so which one is missing
-             missing_e = ''
-             other = ''
-             for partner in partner_types:
-                 if partner in has_ethnicity:
-                    other = partner
-                 else:
-                    missing_e = partner
-             print( 'missing', missing_e, 'other', other, file=sys.stderr ) #debug
+       e = [[]]
 
-             # possibly that missing person wasn't a tree top,
-             # and though its parents had an empty ethnicity
-             # it has a birth country that can be used
+       if len( has_ethnicity ) == 0:
+          # nothing from either parent
+          # see if this person can get its own estimate
+          country = ancestors[indi]['country']
+          if country:
+             e = [[ 100.0, country ]]
+
+       elif len( has_ethnicity ) == 1:
+          # one parent has none, which one
+          missing_e = ''
+          other = ''
+          for partner in partner_types:
+              if partner in has_ethnicity:
+                 other = partner
+              else:
+                 missing_e = partner
+
+          if options['born close']:
+             # if one partner doesn't have an ethnicity,
+             # assume the birth location of the other on the chance that they
+             # were born in the same country
+             # it's probably better than nothing coming from that one parent
              country = ''
-
-             if missing_e in has_place:
-                country = has_place[missing_e]
-                print( 'missing has', country, file=sys.stderr ) #debug
-
-             else:
-                if options['born close']:
-                   # if one partner doesn't have an ethnicity,
-                   # assume the birth location of the other on the chance that they
-                   # were born in the same country
-                   # it's probably better than nothing coming from that one parent
-
-                   # replace the empty one
-                   if other in has_place:
-                      country = has_place[other]
-                      print( 'other has', country, file=sys.stderr ) #debug
-
+             if other in has_place:
+                country = has_place[other]
              if country:
-                # list of list
-                e = [ [100.0,country] ]
-                print( 'setting', e, file=sys.stderr ) #debug
+                e = [ [100.0, country] ]
                 ethnicity[missing_e] = e
-                # do need to update the overall list for the final display
-                # if that person exists
-                if missing_e in has_indi:
-                   print( 'saving for', has_indi[missing_e], file=sys.stderr ) #debug
-                   ancestors[has_indi[missing_e]]['ethnicity'] = e
+                has_ethnicity[missing_e] = True
+                # also, set that patent to have this for the final display
+                if other in has_indi:
+                   other_indi = has_indi[other]
+                   ancestors[other_indi]['ethnicity'] = e
 
-       from_parents = []
-       for partner in partner_types:
-           if partner in ethnicity:
-              for e in ethnicity[partner]:
-                  from_parents.append( e )
+       # try again for both
+       if len( has_ethnicity ) == 2:
+          # good, both parents
+          from_parents = []
+          for partner in partner_types:
+              if partner in ethnicity:
+                 for e in ethnicity[partner]:
+                     from_parents.append( e )
 
-       e = compute_childs_ethnicity( from_parents )
+          e = compute_childs_ethnicity( from_parents )
 
     else:
        # top of the tree
@@ -536,7 +528,11 @@ def ancestor_ethnicity( indi ):
        if country:
           e = [[100.0, country]]
 
+    # save for final display
     ancestors[indi]['ethnicity'] = e
+
+    # and pass backwards for children
+
     return e
 
 
