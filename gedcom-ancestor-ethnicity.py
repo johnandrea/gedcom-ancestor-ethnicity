@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.38'
+    return '0.39'
 
 
 def country_swap( s ):
@@ -77,9 +77,9 @@ def get_program_options():
     results['personid'] = None
     results['iditem'] = 'xref'
     results['dates'] = False
-    results['name'] = False
-    results['gender'] = False
-    results['place'] = False
+    results['names'] = False
+    results['genders'] = False
+    results['places'] = False
     results['reverse'] = False
     results['thick'] = 1
     results['libpath'] = '.'
@@ -101,13 +101,13 @@ def get_program_options():
     parser.add_argument( '--dates', default=results['dates'], action='store_true', help=arg_help )
 
     arg_help = 'Show birth place along with the generation info.'
-    parser.add_argument( '--place', default=results['place'], action='store_true', help=arg_help )
+    parser.add_argument( '--places', default=results['places'], action='store_true', help=arg_help )
 
     arg_help = 'Show gender along with the generation info.'
-    parser.add_argument( '--gender', default=results['gender'], action='store_true', help=arg_help )
+    parser.add_argument( '--genders', default=results['genders'], action='store_true', help=arg_help )
 
     arg_help = 'Show name along with the generation info.'
-    parser.add_argument( '--name', default=results['name'], action='store_true', help=arg_help )
+    parser.add_argument( '--names', default=results['names'], action='store_true', help=arg_help )
 
     arg_help = 'Dont perform the country name swapping.'
     parser.add_argument( '--keepcountry', default=results['keepcountry'], action='store_true', help=arg_help )
@@ -135,9 +135,9 @@ def get_program_options():
     results['personid'] = args.personid
     results['iditem'] = args.iditem.lower()
     results['dates'] = args.dates
-    results['name'] = args.name
-    results['gender'] = args.gender
-    results['place'] = args.place
+    results['names'] = args.name
+    results['genders'] = args.gender
+    results['places'] = args.place
     results['infile'] = args.infile.name
     results['reverse'] = args.reverse
     results['libpath'] = args.libpath
@@ -397,13 +397,13 @@ def gather_info( g, indi ):
 
     # make what will be shown on the chart
     display = str(g)
-    if options['gender']:
+    if options['genders']:
        display += line_break + info['gender']
-    if options['name']:
+    if options['names']:
        display += line_break + escape_quotes( info['unicode name'] )
     if options['dates']:
        display += line_break + info['dates']
-    if options['place']:
+    if options['places']:
        display += line_break + escape_quotes( info['place'] )
 
     # while debugging, show the birth place
