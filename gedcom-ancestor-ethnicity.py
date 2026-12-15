@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.9'
+    return '0.10'
 
 
 def country_swap( s ):
@@ -219,8 +219,7 @@ def get_basic_info( indi ):
 
     results = dict()
 
-    def get_indi_data_detail( indi_data, tag ):
-        # return event info
+    def get_event_data( indi_data, tag ):
         # "best" year for birth, death, ...
         # or empty string
 
@@ -241,14 +240,17 @@ def get_basic_info( indi ):
 
         return results
 
+    results['name'] = data[ikey][indi]['name'][0]['display']
+    results['unicode name'] = data[ikey][indi]['name'][0]['unicode']
+
     results['gender'] = ''
     if 'sex' in data[ikey][indi]:
        results['gender'] = data[ikey][indi]['sex'][0]
 
     results['dates'] = ''
 
-    birth = get_indi_data_detail( data[ikey][indi], 'birt' )
-    death = get_indi_data_detail( data[ikey][indi], 'deat' )
+    birth = get_event_data( data[ikey][indi], 'birt' )
+    death = get_event_data( data[ikey][indi], 'deat' )
 
     birth_year = birth['date'].strip()
     death_year = death['date'].strip()
@@ -356,7 +358,9 @@ def gather_info( g, indi ):
        country = info['place'].split(',')[-1].strip()
        if options['swapcountry']:
           country = country_swap( country )
-    print( info['place'], '=>', country, file=sys.stderr )
+    if country:
+       # debugging for the swap
+       print( info['place'], '=>', country, file=sys.stderr )
     info['country'] = country
 
     # make what will be shown on the chart
@@ -364,7 +368,7 @@ def gather_info( g, indi ):
     if options['gender']:
        display += line_break + info['sex']
     if options['name']:
-       display += line_break + escape_quotes( info['name'] )
+       display += line_break + escape_quotes( info['unicode name'] )
     if options['dates']:
        display += line_break + info['dates']
     if options['place']:
@@ -407,8 +411,8 @@ def ancestor_ethnicity( indi ):
               ancestor_ethnicity( data[fkey][fam][partner][0] )
     else:
        # top of the tree
-       #print( 'tree top', ancestors[indi]['name'], file=sys.stderr )
-       print( 'tree top', indi, file=sys.stderr )
+       print( 'tree top', ancestors[indi]['name'], file=sys.stderr )
+       #print( 'tree top', indi, file=sys.stderr )
 
 def setup_ethnicity( indi ):
     global ancestors
