@@ -17,7 +17,13 @@ import os
 
 
 def get_version():
-    return '0.0.1'
+    return '0.1'
+
+
+def setup_country_swap():
+    results = dict()
+    results['Syria'] = 'Lebanon'
+    return results
 
 
 def load_my_module( module_name, relative_path ):
@@ -51,11 +57,15 @@ def load_my_module( module_name, relative_path ):
 def get_program_options():
     results = dict()
 
+    results['keepcountry'] = False
     results['format'] = 'dot'
     results['infile'] = None
     results['personid'] = None
     results['iditem'] = 'xref'
-    results['dates'] = True
+    results['dates'] = False
+    results['name'] = False
+    results['gender'] = False
+    results['place'] = False
     results['reverse'] = False
     results['thick'] = 1
     results['libpath'] = '.'
@@ -75,6 +85,18 @@ def get_program_options():
 
     arg_help = 'Show dates along with the generation info.'
     parser.add_argument( '--dates', default=results['dates'], action='store_true', help=arg_help )
+
+    arg_help = 'Show birth place along with the generation info.'
+    parser.add_argument( '--place', default=results['place'], action='store_true', help=arg_help )
+
+    arg_help = 'Show gender along with the generation info.'
+    parser.add_argument( '--gender', default=results['gender'], action='store_true', help=arg_help )
+
+    arg_help = 'Show name along with the generation info.'
+    parser.add_argument( '--name', default=results['name'], action='store_true', help=arg_help )
+
+    arg_help = 'Dont perform the country name swapping.'
+    parser.add_argument( '--keepcountry', default=results['keepcountry'], action='store_true', help=arg_help )
 
     # in dot files, change direction of the arrows
     arg_help = 'For dot file output, reverse the order of the links.'
@@ -96,15 +118,92 @@ def get_program_options():
     results['personid'] = args.personid
     results['iditem'] = args.iditem.lower()
     results['dates'] = args.dates
+    results['name'] = args.name
+    results['gender'] = args.gender
+    results['place'] = args.place
     results['infile'] = args.infile.name
     results['reverse'] = args.reverse
     results['libpath'] = args.libpath
+
+    # reverse the logic to this is on by default
+    results['swapcountry'] = not args.keepcountry
 
     value = args.thick
     if value:
        results['thick'] += value
 
     return results
+
+
+def find_person( person, item ):
+    # it is possible that the selected person is not found
+    result = None
+
+    if item == 'xref':
+       # ensure the person lookup is the same as what it used in gedcom
+       # if given  5  change to  @I5@
+       person = 'i' + person.lower()
+       person = '@' + person.replace( 'ii', 'i' ) + '@'
+       person = person.replace( '@@', '@' )
+
+       for indi in data[ikey]:
+           rec_no = data[ikey][indi]['file_record']['index']
+           rec_key = data[ikey][indi]['file_record']['key']
+           if person == data[rec_key][rec_no]['tag'].lower():
+              result = indi
+              break
+
+    else:
+       found = readgedcom.find_individuals( data, item, person )
+       if found:
+          # just take the first one
+          result = found[0]
+
+    return result
+
+
+def data_ok():
+    result = False
+    # it is possible to have a tree with no families,
+    # but individuals are required
+    if ikey in data:
+       if len( data[ikey] ) > 0:
+          result = True
+       else:
+          print( 'Data is empty', file=sys.stderr )
+    else:
+       print( 'Data not correct format.', file=sys.stderr )
+    return result
+
+
+def options_ok( options ):
+    result = True
+    if options['format'] != 'dot':
+       print( 'Only supporting dot format', file=sys.stderr )
+       result = False
+    return result
+
+
+def dot_header():
+    print( 'digraph family {' )
+
+
+def dot_setup( thickness ):
+    print( 'node [shape=record];' )
+    print( 'edge [penwidth=' + str( thickness ) + '];' )
+    print( 'rankdir=RL;' )
+
+
+def dot_trailer():
+    print( '}' )
+
+
+def make_dot_itag( n ):
+    return 'i' + str( n )
+
+
+def make_dot_ftag( n ):
+    return 'f' + str( n )
 
 
 def get_indi_data( indi ):
@@ -149,55 +248,6 @@ def get_indi_data( indi ):
        dates = '(' + birth_year +'-'+ death_year + ')'
 
     return [ gender, dates, birth_loc ]
-
-
-def find_person( person, item ):
-    # it is possible that the selected person is not found
-    result = None
-
-    if item == 'xref':
-       # ensure the person lookup is the same as what it used in gedcom
-       # if given  5  change to  @I5@
-       person = 'i' + person.lower()
-       person = '@' + person.replace( 'ii', 'i' ) + '@'
-       person = person.replace( '@@', '@' )
-
-       for indi in data[ikey]:
-           rec_no = data[ikey][indi]['file_record']['index']
-           rec_key = data[ikey][indi]['file_record']['key']
-           if person == data[rec_key][rec_no]['tag'].lower():
-              result = indi
-              break
-
-    else:
-       found = readgedcom.find_individuals( data, item, person )
-       if found:
-          # just take the first one
-          result = found[0]
-
-    return result
-
-
-def dot_header():
-    print( 'digraph family {' )
-
-
-def dot_setup( thickness ):
-    print( 'node [shape=record];' )
-    print( 'edge [penwidth=' + str( thickness ) + '];' )
-    print( 'rankdir=RL;' )
-
-
-def dot_trailer():
-    print( '}' )
-
-
-def make_dot_itag( n ):
-    return 'i' + str( n )
-
-
-def make_dot_ftag( n ):
-    return 'f' + str( n )
 
 
 def format_person( g, info ):
@@ -288,26 +338,20 @@ def output( g, picked_person ):
     output_ancestors( g+1, tag, picked_person )
 
 
-def data_ok():
-    result = False
-    # it is possible to have a tree with no families,
-    # but individuals are required
-    if ikey in data:
-       if len( data[ikey] ) > 0:
-          result = True
-       else:
-          print( 'Data is empty', file=sys.stderr )
-    else:
-       print( 'Data not correct format.', file=sys.stderr )
-    return result
+def setup_ancestors( g, family ):
+    if family:
+       for partner in [ 'husb', 'wife' ]:
+           if partner in data[fkey][family]:
+              ancestors[partner] = format_info( g, partner )
+              setup_ancestors( g+1, ancestors['famc'] )
+    
 
+def setup_individuals( g, indi ):
+    global ancestors
+    # gather and format information for every ancestor, indexed by id
 
-def options_ok( options ):
-    result = True
-    if options['format'] != 'dot':
-       print( 'Only supporting dot format', file=sys.stderr )
-       result = False
-    return result
+    ancestors[indi] = format_info( g, indi )
+    setup_ancestors( g+1, ancestors['famc'] )
 
 
 options = get_program_options()
@@ -319,6 +363,9 @@ fkey = readgedcom.PARSED_FAM
 
 data = readgedcom.read_file( options['infile'] )
 
+# info about ancestors, global
+ancestors = dict()
+
 if data_ok():
    if options_ok( options ):
       indi = find_person( options['personid'], options['iditem'] )
@@ -326,7 +373,8 @@ if data_ok():
          print( 'Did not locate specified person', options['personid'], 'in', options['iditem'], file=sys.stderr )
          sys.exit(1)
       else:
+         setup_individuals( 0, indi )
          dot_header()
          dot_setup( options['thick'] )
-         output( 0, indi )
+         output( indi, ancestors )
          dot_trailer()
