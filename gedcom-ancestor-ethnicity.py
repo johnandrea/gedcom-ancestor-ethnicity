@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.16'
+    return '0.17'
 
 
 def country_swap( s ):
@@ -419,39 +419,74 @@ def setup_individuals( g, indi ):
     setup_ancestors( g+1, ancestors[indi]['famc'] )
 
 
+def compute_childs_ethnicity( list_of_e ):
+    # a child gets half from each parent
+    results = []
+    by_country = dict()
+    for e in list_of_e:
+        if e:
+           country = e[1]
+           if country not in by_country:
+              by_country[country] = 0
+           by_country[country] += e[0]/2
+    for country in by_country:
+        results.append( [by_country[country], country] )
+    return results
+
+
 def ancestor_ethnicity( indi ):
     global ancestors
     fam = ancestors[indi]['famc']
     if fam:
 
-       have_partner = []
        places = dict()
-       #ethnicity = dict()
+       ethnicity = dict()
+       has_ethnicity = dict()
        for partner in partner_types:
            if partner in data[fkey][fam]:
               partner_indi = data[fkey][fam][partner][0]
-              have_partner.append( partner )
               places[partner] = ancestors[partner_indi]['place']
 
-              ancestor_ethnicity( partner_indi )
+              ethnicity[partner] = ancestor_ethnicity( partner_indi )
+              if ethnicity:
+                 has_ethnicity[partner] = partner_indi
 
-       if len( places ) < 2:
-          # if a person has a birth place its etnocity has already been computed
+       if len( has_ethnicity ) < 2:
+          # at least one of them is empty
+          # if a person has a birth place its ethnicity has already been computed
           if options['born close']:
              # if one partner doesn't have an ethnicity,
-             # assume the birth location of the other
+             # assume the birth location of the other on the chance that they
+             # were born in the same country
+             # it's probably better than nothing coming from that one parent
              print( 'will use "born close"', file=sys.stderr ) #debug
+
+       from_parents = []
+       for partner in partner_types:
+           for e in ethnicity[partner]:
+               from_parents.append( e )
+
+       e = compute_childs_ethnicity( from_parents )
+       print( 'for', indi, e, file=sys.stderr )
 
     else:
        # top of the tree
        country = ancestors[indi]['country']
+       # a set of empty set
+       e = [[]]
        if country:
-          ancestors[indi]['ethnicity'].append([ 100, country ])
+          e = [[100, country]]
+       print( 'at top of tree', e, file=sys.stderr )
+
+    ancestors[indi]['ethnicity'] = e
+    return e
+
 
 def setup_ethnicity( indi ):
     global ancestors
-    ancestor_ethnicity( indi )
-    #ancestors[indi]['ethnicities'].append( [100, 'local'] )
+    e = ancestor_ethnicity( indi )
+    e = compute_childs_ethnicity( e )
+    ancestors[indi]['ethnicity'].append( e )
 
 
 options = get_program_options()
