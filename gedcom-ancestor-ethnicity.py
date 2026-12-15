@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.14'
+    return '0.15'
 
 
 def country_swap( s ):
@@ -423,13 +423,23 @@ def ancestor_ethnicity( indi ):
     global ancestors
     fam = ancestors[indi]['famc']
     if fam:
+
+       have_partner = []
+       places = dict()
+       #ethnicity = dict()
        for partner in partner_types:
            if partner in data[fkey][fam]:
-              ancestor_ethnicity( data[fkey][fam][partner][0] )
+              partner_indi = data[fkey][fam][partner][0]
+              have_partner.append( partner )
+              places[partner] = ancestors[partner_indi]['place']
+
+              ancestor_ethnicity( partner_indi )
+
        if options['born close']:
           # if one partner doesn't have an ethnicity,
           # assume the birth location of the other
           print( 'will use "born close"', file=sys.stderr ) #debug
+
     else:
        # top of the tree
        country = ancestors[indi]['country']
