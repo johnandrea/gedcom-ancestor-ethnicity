@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.17'
+    return '0.18'
 
 
 def country_swap( s ):
@@ -467,7 +467,6 @@ def ancestor_ethnicity( indi ):
                from_parents.append( e )
 
        e = compute_childs_ethnicity( from_parents )
-       print( 'for', indi, e, file=sys.stderr )
 
     else:
        # top of the tree
@@ -476,7 +475,6 @@ def ancestor_ethnicity( indi ):
        e = [[]]
        if country:
           e = [[100, country]]
-       print( 'at top of tree', e, file=sys.stderr )
 
     ancestors[indi]['ethnicity'] = e
     return e
