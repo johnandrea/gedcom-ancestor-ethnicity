@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.41.2'
+    return '0.41.3'
 
 
 def country_swap( s ):
@@ -492,7 +492,7 @@ def ancestor_ethnicity( indi, indent ):
           print( indent, 'back to', indi, ancestors[indi]['name'], file=sys.stderr )
           print( indent, '   after parent loop', ethnicity, file=sys.stderr )
 
-       e = [[]]
+       e_for_indi = [[]]
 
        if len( has_ethnicity ) == 0:
           if options['debug']:
@@ -501,7 +501,7 @@ def ancestor_ethnicity( indi, indent ):
           # see if this person can get its own estimate
           country = ancestors[indi]['country']
           if country:
-             e = [[ 100.0, country ]]
+             e_for_indi = [[ 100.0, country ]]
              if options['debug']:
                 print( indent, '   setting via', country, file=sys.stderr )
 
@@ -557,7 +557,7 @@ def ancestor_ethnicity( indi, indent ):
              print( indent, '   ', from_parents, file=sys.stderr )
              print( indent, '   about to compute for child', file=sys.stderr )
 
-          e = compute_childs_ethnicity( from_parents, n )
+          e_for_indi = compute_childs_ethnicity( from_parents, n )
 
     else:
        # top of the tree
@@ -566,22 +566,22 @@ def ancestor_ethnicity( indi, indent ):
           print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
        country = ancestors[indi]['country']
        # a set of empty set
-       e = [[]]
+       e_for_indi = [[]]
        if country:
-          e = [[100.0, country]]
+          e_for_indi = [[100.0, country]]
        else:
           if options['debug']:
              print( indent, '   no country', file=sys.stderr )
 
     if options['debug']:
-       print( indent, '   saving and returning', e, file=sys.stderr )
+       print( indent, '   saving and returning', e_for_indi, file=sys.stderr )
 
     # save for final display
-    ancestors[indi]['ethnicity'] = e
+    ancestors[indi]['ethnicity'] = e_for_indi
 
     # and pass backwards for children
 
-    return e
+    return e_for_indi
 
 
 def setup_ethnicity( indi ):
