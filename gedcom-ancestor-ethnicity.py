@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.43'
+    return '0.44'
 
 
 def country_swap( s ):
@@ -264,7 +264,7 @@ def get_basic_info( indi ):
         return results
 
     results['name'] = data[ikey][indi]['name'][0]['display']
-    results['unicode name'] = data[ikey][indi]['name'][0]['unicode']
+    results['encoded name'] = data[ikey][indi]['name'][0]['html']
 
     results['gender'] = ''
     if 'sex' in data[ikey][indi]:
@@ -392,8 +392,7 @@ def output( picked_person ):
 def escape_quotes( s ):
     # Handle the names and locations which will be embedded in quoted strings
     # in the output file
-    # Maybe use an encoded double quote character rather than the single quote
-    return s.replace( '"', "'" )
+    return s.replace( '"', '&quot;' )
 
 
 def gather_info( g, indi ):
@@ -414,7 +413,7 @@ def gather_info( g, indi ):
        country = info['place'].split(',')[-1].strip()
        if options['swap country']:
           country = country_swap( country )
-    info['country'] = country
+    info['country'] = readgedcom.convert_to_html( country )
     #if country:
     #   # debugging for the swap
     #   print( info['place'], '=>', country, file=sys.stderr )
@@ -424,11 +423,11 @@ def gather_info( g, indi ):
     if options['genders']:
        display += line_break + info['gender']
     if options['names']:
-       display += line_break + escape_quotes( info['unicode name'] )
+       display += line_break + escape_quotes( info['encoded name'] )
     if options['dates']:
        display += line_break + info['dates']
     if options['places']:
-       display += line_break + escape_quotes( info['place'] )
+       display += line_break + escape_quotes( readgedcom.convert_to_html(info['place']) )
 
     info['display'] = display
 
