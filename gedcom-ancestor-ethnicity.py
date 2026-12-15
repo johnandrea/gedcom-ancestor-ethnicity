@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.26'
+    return '0.27'
 
 
 def country_swap( s ):
@@ -392,6 +392,8 @@ def gather_info( g, indi ):
 
     # make what will be shown on the chart
     display = str(g)
+    # while debugging, show indi
+    display += line_break + str(indi)
     if options['gender']:
        display += line_break + info['gender']
     if options['name']:
@@ -447,6 +449,7 @@ def compute_childs_ethnicity( list_of_e ):
 
 def ancestor_ethnicity( indi ):
     global ancestors
+
     fam = ancestors[indi]['famc']
     if fam:
 
@@ -469,9 +472,12 @@ def ancestor_ethnicity( indi ):
                  has_ethnicity[partner] = True
 
        if 0 < len( has_ethnicity ) < 2:
+          print( '', file=sys.stderr ) #debug
+          print( 'one partner missing ethnicity', file=sys.stderr ) #debug
           # one of them is empty
           # if a person has a birth place its ethnicity has already been computed
           if len( has_place ) > 0:
+             print( 'a place exists', file=sys.stderr ) #debug
              # so which one is missing
              missing_e = ''
              other = ''
@@ -480,13 +486,16 @@ def ancestor_ethnicity( indi ):
                     other = partner
                  else:
                     missing_e = partner
+             print( 'missing', missing_e, 'other', other, file=sys.stderr ) #debug
 
-             # possibly that missing person wasn't a tree top, but its parents
-             # had an empty ethnicity
+             # possibly that missing person wasn't a tree top,
+             # and though its parents had an empty ethnicity
+             # it has a birth country that can be used
              country = ''
 
              if missing_e in has_place:
                 country = has_place[missing_e]
+                print( 'missing has', country, file=sys.stderr ) #debug
 
              else:
                 if options['born close']:
@@ -498,14 +507,17 @@ def ancestor_ethnicity( indi ):
                    # replace the empty one
                    if other in has_place:
                       country = has_place[other]
+                      print( 'other has', country, file=sys.stderr ) #debug
 
              if country:
                 # list of list
                 e = [ [100.0,country] ]
+                print( 'setting', e, file=sys.stderr ) #debug
                 ethnicity[missing_e] = e
                 # do need to update the overall list for the final display
                 # if that person exists
                 if missing_e in has_indi:
+                   print( 'saving for', has_indi[missing_e], file=sys.stderr ) #debug
                    ancestors[has_indi[missing_e]]['ethnicity'] = e
 
        from_parents = []
