@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.41'
+    return '0.41.1'
 
 
 def country_swap( s ):
@@ -536,7 +536,7 @@ def ancestor_ethnicity( indi, indent ):
                 # also, set that parent to have this for the final display
                 if missing_e in has_indi:
                    if options['debug']:
-                      print( indent, '   update parent', missing_e, file=sys.stderr )
+                      print( indent, '   update parent', missing_e, e, file=sys.stderr )
                    missing_indi = has_indi[missing_e]
                    ancestors[missing_indi]['ethnicity'] = e
                    #print( 'setting parent from other', missing_indi, file=sys.stderr ) #debug
@@ -554,6 +554,8 @@ def ancestor_ethnicity( indi, indent ):
                     n += 1
                     for e in ethnicity[partner]:
                         from_parents.append( e )
+          if options['debug']:
+             print( indent, '   ', from_parents, file=sys.stderr )
 
           e = compute_childs_ethnicity( from_parents, n )
 
