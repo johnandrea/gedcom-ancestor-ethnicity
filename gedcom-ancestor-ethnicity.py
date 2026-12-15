@@ -2,7 +2,8 @@
 
 """
 Convert a genealogy gedcom file into a display of ancestor
-number and place for display in a network visualization too.
+ethnicities based on the birth location) of ancestors. 
+Each person gets a list of ethniclty percentages.
 
 This code is released under the MIT License: https://opensource.org/licenses/MIT
 Copyright (c) 2026 John A. Andrea
@@ -17,13 +18,13 @@ import os
 
 
 def get_version():
-    return '0.4'
+    return '0.5'
 
 
-def setup_country_swap():
-    results = dict()
-    results['Syria'] = 'Lebanon'
-    return results
+def country_swap( s ):
+    if s == 'Syria':
+       return 'Lebanon'
+    return s
 
 
 def load_my_module( module_name, relative_path ):
