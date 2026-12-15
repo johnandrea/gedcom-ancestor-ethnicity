@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.28'
+    return '0.29'
 
 
 def country_swap( s ):
@@ -392,8 +392,6 @@ def gather_info( g, indi ):
 
     # make what will be shown on the chart
     display = str(g)
-    # while debugging, show indi
-    display += line_break + str(indi)
     if options['gender']:
        display += line_break + info['gender']
     if options['name']:
@@ -402,10 +400,6 @@ def gather_info( g, indi ):
        display += line_break + info['dates']
     if options['place']:
        display += line_break + escape_quotes( info['place'] )
-
-    # while debugging, show the computed country
-    if country:
-       display += line_break + 'born:' + info['country']
 
     info['display'] = display
 
@@ -434,6 +428,8 @@ def setup_individuals( g, indi ):
 
 def compute_childs_ethnicity( list_of_e ):
     # a child gets half from each parent
+    # in this case if one of the parents supplied nothing,
+    # what happens to the otther 50%
     results = []
     by_country = dict()
     for e in list_of_e:
