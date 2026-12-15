@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.29'
+    return '0.30'
 
 
 def country_swap( s ):
@@ -302,7 +302,7 @@ def draw_family( child_tag, fam, parents ):
            out += ancestors[indi]['display']
            out += show_ethnicity( ancestors[indi]['ethnicity'] )
         else:
-           out += '<0>'
+           out += '<0>?'
         if first:
            # 'u' matches center of family structure
            out += '|<u>|'  # potentially marriage info could go in here
@@ -401,6 +401,10 @@ def gather_info( g, indi ):
     if options['place']:
        display += line_break + escape_quotes( info['place'] )
 
+    # while debugging, show the birth place
+    if country:
+       display += line_break + 'born:' + country
+
     info['display'] = display
 
     # get ready
@@ -477,6 +481,7 @@ def ancestor_ethnicity( indi ):
           country = ancestors[indi]['country']
           if country:
              e = [[ 100.0, country ]]
+             print( 'setting from country rather than parents', indi, file=sys.stderr ) #debug
 
        elif len( has_ethnicity ) == 1:
           # one parent has none, which one
@@ -500,10 +505,11 @@ def ancestor_ethnicity( indi ):
                 e = [ [100.0, country] ]
                 ethnicity[missing_e] = e
                 has_ethnicity[missing_e] = True
-                # also, set that patent to have this for the final display
-                if other in has_indi:
-                   other_indi = has_indi[other]
-                   ancestors[other_indi]['ethnicity'] = e
+                # also, set that parent to have this for the final display
+                if missing_e in has_indi:
+                   missing_indi = has_indi[missing_e]
+                   ancestors[missing_indi]['ethnicity'] = e
+                   print( 'setting parent from other', missing_indi, file=sys.stderr ) #debug
 
        # try again for both
        if len( has_ethnicity ) == 2:
