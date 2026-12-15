@@ -1,5 +1,5 @@
 # gedcom-ancestor-ethnicity
-Convert a genealogy gedcom file into a display of ancestor ethnicities based on the birth location of ancestors. Each person gets a list of ethnicity percentages and generation count from the start person.
+Convert a genealogy gedcom file into a display of ethnicities based on the birth location of ancestors. Each person gets a list of ethnicity percentages and generation count from the start person.
 
 ## Display ##
 
