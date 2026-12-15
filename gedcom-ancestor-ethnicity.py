@@ -18,12 +18,14 @@ import os
 
 
 def get_version():
-    return '0.6'
+    return '0.7'
 
 
 def country_swap( s ):
     if s == 'Syria':
        return 'Lebanon'
+    # this one doesn't really belong
+    # but my test data has mistakes
     if s == 'UK':
        return 'England'
     return s
