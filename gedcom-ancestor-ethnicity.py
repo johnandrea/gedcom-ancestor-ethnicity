@@ -17,7 +17,7 @@ import os
 
 
 def get_version():
-    return '0.2'
+    return '0.3'
 
 
 def setup_country_swap():
@@ -370,7 +370,7 @@ def setup_ancestors( g, family ):
     if family:
        for partner in [ 'husb', 'wife' ]:
            if partner in data[fkey][family]:
-              indi = data[fkey][family][partner]
+              indi = data[fkey][family][partner][0]
               gather_info( g, indi )
               setup_ancestors( g+1, ancestors[indi]['famc'] )
 
@@ -385,7 +385,7 @@ def setup_individuals( g, indi ):
 
 def add_ethnicity( indi ):
     global ancestors
-    ancestors[indi]['ethnicities'].append( '100', 'local' )
+    ancestors[indi]['ethnicities'].append( [100, 'local'] )
 
 
 options = get_program_options()
