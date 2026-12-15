@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.18'
+    return '0.19'
 
 
 def country_swap( s ):
@@ -266,8 +266,10 @@ def get_basic_info( indi ):
 
     return results
 
+
 def show_ethnicity( items ):
     # might not add up to 100
+    # should this be sorted by percentage or country: could be an option
     out = ''
     if items:
        out += '\\n'
@@ -439,27 +441,31 @@ def ancestor_ethnicity( indi ):
     fam = ancestors[indi]['famc']
     if fam:
 
-       places = dict()
        ethnicity = dict()
+       has_place = dict()
        has_ethnicity = dict()
        for partner in partner_types:
            if partner in data[fkey][fam]:
               partner_indi = data[fkey][fam][partner][0]
-              places[partner] = ancestors[partner_indi]['place']
-
               ethnicity[partner] = ancestor_ethnicity( partner_indi )
+
+              place = ancestors[partner_indi]['place']
+              if place:
+                 has_place[partner] = place
+
               if ethnicity:
                  has_ethnicity[partner] = partner_indi
 
        if len( has_ethnicity ) < 2:
           # at least one of them is empty
           # if a person has a birth place its ethnicity has already been computed
-          if options['born close']:
-             # if one partner doesn't have an ethnicity,
-             # assume the birth location of the other on the chance that they
-             # were born in the same country
-             # it's probably better than nothing coming from that one parent
-             print( 'will use "born close"', file=sys.stderr ) #debug
+          if len( has_place ) > 0:
+             if options['born close']:
+                # if one partner doesn't have an ethnicity,
+                # assume the birth location of the other on the chance that they
+                # were born in the same country
+                # it's probably better than nothing coming from that one parent
+                print( 'will use "born close"', file=sys.stderr ) #debug
 
        from_parents = []
        for partner in partner_types:
