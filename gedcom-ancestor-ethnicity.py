@@ -18,7 +18,7 @@ import os
 
 
 def get_version():
-    return '0.35'
+    return '0.36'
 
 
 def country_swap( s ):
@@ -456,6 +456,10 @@ def ancestor_ethnicity( indi ):
 
     fam = ancestors[indi]['famc']
     if fam:
+       if options['debug']:
+          print( '', file=sys.stderr )
+          print( 'getting eth for', indi, ancestors[indi]['name'], file=sys.stderr )
+          print( '    within fam', fam, file=sys.stderr )
 
        ethnicity = dict()
        has_place = dict()
@@ -476,6 +480,9 @@ def ancestor_ethnicity( indi ):
 
               if is_list_of_lists_non_empty( ethnicity[partner] ):
                  has_ethnicity[partner] = True
+
+       if options['debug']:
+          print( '     after parent loop', ethnicity[partner], file=sys.stderr )
 
        e = [[]]
 
@@ -536,6 +543,9 @@ def ancestor_ethnicity( indi ):
        e = [[]]
        if country:
           e = [[100.0, country]]
+
+    if options['debug']:
+       print( '    saving and returning', e, file=sys.stderr )
 
     # save for final display
     ancestors[indi]['ethnicity'] = e
