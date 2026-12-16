@@ -1,7 +1,7 @@
 # gedcom-ancestor-ethnicity
 Convert a genealogy gedcom file into a display of ethnicities based on the birth location of ancestors. Each person gets a list of ethnicity percentages and generation count from the start person.
 
-It helps if everyone to be examined has properly geocoded places of birth, such as "Lincoln, Lincolnshire, England, UK", "Paris, France", etc. or at least they are consistently named.
+It helps if everyone to be examined has properly geocoded places of birth, such as "Lincoln, Lincolnshire, England, UK", "Paris, France", etc. or at least they are consistently named. But this becomes a problem reaching back through history when country names changed or were not used. Perhaps this could be fixed with a modification to allow a user supplied list of place to ethnicity conversions. Otherwise the result is something similar to HRH QEII (see examples).
 
 ## Display ##
 
