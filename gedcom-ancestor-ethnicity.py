@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.1.3'
+    return '1.2'
 
 
 def country_swap( s ):
@@ -35,8 +35,8 @@ def country_swap( s ):
        return 'Lebanon'
     # this one doesn't really belong
     # but my test data has mistakes
-    if s == 'UK':
-       return 'England'
+    #if s == 'UK':
+    #   return 'England'
     return s
 
 
@@ -309,7 +309,6 @@ def show_ethnicity( items ):
     # Becomes  '50% France newline 20% Spain newline 30% England'
     #
     # Might not add up to 100
-    # Should this be sorted by percentage or country: could be an option
 
     by_percent = dict()
 
