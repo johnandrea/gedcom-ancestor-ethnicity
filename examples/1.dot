@@ -1,10 +1,10 @@
 digraph family {
-// Created with gedcom-ancestor-ethnicity 1.1
+// Created with gedcom-ancestor-ethnicity 1.2.2
 node [shape=record];
 edge [penwidth=1];
 rankdir=RL;
-ii17 [label="<i>0\nWilliam Arthur Philip Windsor\n25% Greece\n75% England"];
-ff5 [label="<ii9>1\nCharles Philip Arthur Windsor\n50% Greece\n50% England|<u>|<ii16>1\nDiana Frances Spencer\n100% England"];
+ii17 [label="<i>0\nWilliam Arthur Philip Windsor\n75% England\n25% Greece"];
+ff5 [label="<ii9>1\nCharles Philip Arthur Windsor\n50% England\n50% Greece|<u>|<ii16>1\nDiana Frances Spencer\n100% England"];
 ff5:u -> ii17:i;
 ff3 [label="<ii8>2\nPhilip Mountbatten\n100% Greece|<u>|<ii3>2\nElizabeth_II Alexandra Mary Windsor\n100% England"];
 ff3:u -> ff5:ii9;
