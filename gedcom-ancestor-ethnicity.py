@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.0.7'
+    return '1.0.8'
 
 
 def country_swap( s ):
@@ -230,12 +230,12 @@ def dot_header():
     print( '// Created with gedcom-ancestor-ethnicity ' + get_version() )
 
 
-def dot_setup( thickness ):
+def dot_setup():
     if options['colours']:
        print( 'node [shape=plain];' )
     else:
        print( 'node [shape=record];' )
-    print( 'edge [penwidth=' + str( thickness ) + '];' )
+    print( 'edge [penwidth=' + str( options['thick'] ) + '];' )
     print( 'rankdir=RL;' )
 
 
@@ -722,6 +722,6 @@ if data_ok():
          setup_individuals( 0, indi )
          setup_ethnicity( indi )
          dot_header()
-         dot_setup( options['thick'] )
+         dot_setup()
          output( indi )
          dot_trailer()
