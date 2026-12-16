@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.2.1'
+    return '1.2.2'
 
 
 def country_swap( s ):
@@ -369,7 +369,11 @@ def draw_family( child_tag, fam, parents ):
               out += ancestors[indi]['display']
            out += show_ethnicity( ancestors[indi]['ethnicity'] )
         else:
-           out += '<0>?'
+           # partner is unknown
+           if options['colours']:
+              out += '\n    <tr><td>?</td></tr>'
+           else:
+              out += '<0>?'
         if first:
            # 'u' matches center of family structure
            # potentially marriage info could go in here
