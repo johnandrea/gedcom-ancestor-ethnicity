@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.1.1'
+    return '1.1.2'
 
 
 def country_swap( s ):
@@ -328,7 +328,8 @@ def show_ethnicity( items ):
                  by_percent[percent] = []
               by_percent[percent].append( country )
 
-       for percent in by_percent:
+       percentages = sorted( by_percent.keys() )
+       for percent in percentages:
            for country in by_percent[percent]:
                display = str(percent) + '% ' + country
 
