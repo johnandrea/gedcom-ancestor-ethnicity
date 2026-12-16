@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.1'
+    return '1.1.1'
 
 
 def country_swap( s ):
@@ -311,6 +311,8 @@ def show_ethnicity( items ):
     # Might not add up to 100
     # Should this be sorted by percentage or country: could be an option
 
+    by_percent = dict()
+
     out = ''
     if is_list_of_lists_non_empty( items ):
        for item in items:
@@ -321,15 +323,22 @@ def show_ethnicity( items ):
                  percent = 1
               if percent > 100:
                  percent = 100
-              display = str(percent) + '% ' + country
 
-              if options['colours']:
-                 out += '<tr><td bgcolor="' + country_colour[country] + '">'
-                 out += display
-                 out += '</td></tr>'
+              if percent not in by_percent:
+                 by_percent[percent] = []
+              by_percent[percent].append( country )
 
-              else:
-                 out += line_break + display
+       for percent in by_percent:
+           for country in by_percent[percent]:
+               display = str(percent) + '% ' + country
+
+               if options['colours']:
+                  out += '<tr><td bgcolor="' + country_colour[country] + '">'
+                  out += display
+                  out += '</td></tr>'
+
+               else:
+                  out += line_break + display
 
     return out
 
