@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.0.8'
+    return '1.1'
 
 
 def country_swap( s ):
@@ -159,7 +159,7 @@ def get_program_options():
     results['libpath'] = args.libpath
     results['debug'] = args.debug
 
-    # reverse the logic to this is on by default
+    # reverse the logic so this is on by default
     results['swap country'] = not args.keepcountry
 
     value = args.thick
@@ -304,7 +304,7 @@ def get_basic_info( indi ):
 
 
 def show_ethnicity( items ):
-    # Return a string of the enthnicity list
+    # Return a string of the ethnicity list
     # Input such as [ [50, 'France'], [20, 'Spain'], [30, 'England'] ]
     # Becomes  '50% France newline 20% Spain newline 30% England'
     #
@@ -533,7 +533,7 @@ def compute_childs_ethnicity( list_of_e, n_parents ):
 
 def ancestor_ethnicity( indi, indent ):
     global ancestors
-    # Compute the enthnicity for each person.
+    # Compute the ethnicity for each person.
     # Working from oldest to newest, carrying the oldest down through the descandants
 
     more_indent = '  '
@@ -699,7 +699,7 @@ readgedcom = load_my_module( 'readgedcom', options['libpath'] )
 ikey = readgedcom.PARSED_INDI
 fkey = readgedcom.PARSED_FAM
 
-# this is used throughout
+# this is used throughout, to keep the ordering consistent
 partner_types = [ 'husb', 'wife' ]
 
 data = readgedcom.read_file( options['infile'] )
