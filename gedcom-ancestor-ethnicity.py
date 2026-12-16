@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.2.2'
+    return '1.3'
 
 
 def country_swap( s ):
@@ -35,8 +35,8 @@ def country_swap( s ):
        return 'Lebanon'
     # this one doesn't really belong
     # but my test data has mistakes
-    if s == 'UK':
-       return 'England'
+    #if s == 'UK':
+    #   return 'England'
     return s
 
 
