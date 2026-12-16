@@ -16,6 +16,10 @@ Display version number then exit.
 
 Output to stderr, messages about the path of the ethnicity determination. 
 
+--colours
+
+Give each country a colour for easier visual tracking.
+
 --reverse
 
 In dot format output, reverse the direction of the parent to child links in order to flip the orientation of the whole graph.
@@ -89,6 +93,5 @@ DOT: https://graphviz.org/doc/info/lang.html
 ## Future ##
 
 - Check for loops
-- Colour country names
 - Handle more country swaps, i.e. "England, UK" to "England"
 - Limit the number of generations to use or to display.
