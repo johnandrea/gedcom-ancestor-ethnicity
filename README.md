@@ -1,6 +1,8 @@
 # gedcom-ancestor-ethnicity
 Convert a genealogy gedcom file into a display of ethnicities based on the birth location of ancestors. Each person gets a list of ethnicity percentages and generation count from the start person.
 
+It helps if everyone to be examined has properly geocoded places of birth, such as "Lincoln, Lincolnshire, England, UK", "Paris, France", etc. or at least they are consistently named.
+
 ## Display ##
 
 Output file in DOT format can be viewed via 
@@ -83,12 +85,13 @@ DOT: https://graphviz.org/doc/info/lang.html
 
 - Requires python 3.6+
 - Copy Python file and supporting style file(s).
-- Also requires gedcom library [readgedcom.py](https://github.com/johnandrea/readgedcom)
-
+- Also requires gedcom library [readgedcom.py](https://github.com/johnandrea/readgedcom). Which can just be downloaded and placed alongside this script.
+  
 ## Limitations ##
   
-- Input GEDCOM file sould be will formed
+- Input GEDCOM file should be will formed
 - Might not escape all non-Latin characters
+- See the discussion above on place names
   
 ## Future ##
 
