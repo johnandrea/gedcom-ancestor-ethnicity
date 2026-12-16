@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.0.3'
+    return '1.0.4'
 
 
 def country_swap( s ):
@@ -365,7 +365,7 @@ def draw_family( child_tag, fam, parents ):
            # 'u' matches center of family structure
            # potentially marriage info could go in here
            if options['colour']:
-              out += '\n    <tr><td port="u">u</td></tr>'
+              out += '\n    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>'
            else:
               out += '|<u>|'
 
