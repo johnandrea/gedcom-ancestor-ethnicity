@@ -1,0 +1,27 @@
+digraph family {
+// Created with gedcom-ancestor-ethnicity 1.1
+node [shape=plain];
+edge [penwidth=1];
+rankdir=RL;
+ii17 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="i">0<br/>William Arthur Philip Windsor</td></tr><tr><td bgcolor="#89fd91">25% Greece</td></tr><tr><td bgcolor="#ffc4bd">75% England</td></tr>
+</table>>];
+ff5 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii9">1<br/>Charles Philip Arthur Windsor</td></tr><tr><td bgcolor="#89fd91">50% Greece</td></tr><tr><td bgcolor="#ffc4bd">50% England</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii16">1<br/>Diana Frances Spencer</td></tr><tr><td bgcolor="#ffc4bd">100% England</td></tr>
+</table>>];
+ff5:u -> ii17:i;
+ff3 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii8">2<br/>Philip Mountbatten</td></tr><tr><td bgcolor="#89fd91">100% Greece</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii3">2<br/>Elizabeth_II Alexandra Mary Windsor</td></tr><tr><td bgcolor="#ffc4bd">100% England</td></tr>
+</table>>];
+ff3:u -> ff5:ii9;
+ff1 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii1">3<br/>George_VI Windsor</td></tr><tr><td bgcolor="#ffc4bd">100% England</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii2">3<br/>Elizabeth Angela Marguerite Bowes-Lyon</td></tr><tr><td bgcolor="#ffc4bd">100% England</td></tr>
+</table>>];
+ff1:u -> ff3:ii3;
+}
