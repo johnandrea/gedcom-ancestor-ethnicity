@@ -5,7 +5,7 @@ It helps if everyone to be examined has properly geocoded places of birth, such 
 
 ## Display ##
 
-Output file in DOT format can be viewed via 
+Output file on standard out in DOT format can be viewed via 
 - GraphViz: https://graphviz.org
 
 ## Options ##
@@ -62,7 +62,7 @@ Include gender in the display. Disabled by default for anonymity.
 
 --keepcountry
 
-Prevent the special case country names swapping. Currently: "Syria" changes to "Lebanon".
+Prevent the special case country names swapping. Currently: "Syria" changes to "Lebanon"; which might not be correct for everyone.
 
 --libpath=directory-containing-readgedcom
 
@@ -75,7 +75,7 @@ Minimal usage
 gedcom-ancestor-ethnicity.py --person 6 gedcom-filename > out.dot
 graphviz -Tpng out.dot -o tree.png
 ```
-Graphviz can output to several formats via "-T" gif, jpeg, pdf, etc.
+Graphviz can output to several formats via "-T" gif, jpeg, pdf, svg, etc.
 
 ## Output Formats ##
 
@@ -84,7 +84,7 @@ DOT: https://graphviz.org/doc/info/lang.html
 ## Installation ##
 
 - Requires python 3.6+
-- Copy Python file and supporting style file(s).
+- Copy Python file to your computer
 - Also requires gedcom library [readgedcom.py](https://github.com/johnandrea/readgedcom). Which can just be downloaded and placed alongside this script.
   
 ## Limitations ##
@@ -97,4 +97,4 @@ DOT: https://graphviz.org/doc/info/lang.html
 
 - Improve loop detection. Not just double but in same branch.
 - Handle more country swaps, i.e. "England, UK" to "England"
-- Limit the number of generations to use or to display.
+- Limit the number of generations to examine or to display.
