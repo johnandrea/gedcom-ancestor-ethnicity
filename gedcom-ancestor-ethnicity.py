@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.0.1'
+    return '1.0.2'
 
 
 def country_swap( s ):
@@ -310,8 +310,6 @@ def show_ethnicity( items ):
 
     out = ''
     if is_list_of_lists_non_empty( items ):
-       delim = ''
-       out += line_break
        for item in items:
            if item:
               percent = round( item[0] )
@@ -320,10 +318,17 @@ def show_ethnicity( items ):
                  percent = 1
               if percent > 100:
                  percent = 100
+              display = str(percent) + '% ' + country
+
               if options['colour']:
-                 country += country_colour[country]
-              out += delim + str(percent) + '% ' + country
-              delim = line_break
+                 out += '<tr><td bgcolor=\'' + country_colour[country] + '\'>'
+                 out += display
+                 out += '</td></tr>'
+
+              else:
+                 out += delim + display
+                 delim = line_break
+
     return out
 
 
@@ -332,23 +337,44 @@ def draw_family( child_tag, fam, parents ):
 
     fam_tag = make_dot_ftag( fam )
 
-    out = fam_tag + ' [label="'
+    out = fam_tag + ' [label='
+
+    if options['colour']:
+       out += '<'
+       out += '<table border="0" cellborder="1" cellspacing="0">'
+    else:
+       out += '"'
 
     first = True
     for partner in partner_types:
         if parents[partner]:
            indi = parents[partner]
-           out += '<' + make_dot_itag( indi ) + '>'
-           out += ancestors[indi]['display']
+           tag = make_dot_itag( indi )
+           if options['colour']:
+              out += '<tr><td port="' + tag + '">'
+              out += ancestors[indi]['display'] + '</td></tr>'
+           else:
+              out += '<' + tag + '>'
+              out += ancestors[indi]['display']
            out += show_ethnicity( ancestors[indi]['ethnicity'] )
         else:
            out += '<0>?'
         if first:
            # 'u' matches center of family structure
-           out += '|<u>|'  # potentially marriage info could go in here
+           # potentially marriage info could go in here
+           if options['colour']:
+              out += '<tr><td port="u">u</td></tr>'
+           else:
+              out += '|<u>|'
+
         first = False
 
-    out += '"];'
+    if options['colour']:
+       out += '</table>'
+       out += '>'
+    else:
+       out += '"'
+    out += '];'
     print( out )
 
     # now connect the family to the child
@@ -366,11 +392,20 @@ def draw_person( indi ):
     # Output the person to the DOT file
 
     tag = make_dot_itag( indi )
-    out = '<' + tag + '>'
-    out += ' [label="<i>'
-    out += ancestors[indi]['display']
-    out += show_ethnicity( ancestors[indi]['ethnicity'] )
-    out += '"];'
+    out = tag
+    out += ' [label='
+    if options['colour']:
+       out += '<'
+       out += '<table border="0" cellborder="1" cellspacing="0">'
+       out += '<tr><td port="i">' + ancestors[indi]['display'] + '</td></tr>'
+       out += show_ethnicity( ancestors[indi]['ethnicity'] )
+       out += '</table>'
+       out += '>'
+    else:
+       out += '"<i>'
+       out += ancestors[indi]['display']
+       out += show_ethnicity( ancestors[indi]['ethnicity'] )
+    out += '];'
     print( out )
     return tag
 
@@ -409,7 +444,7 @@ def output( picked_person ):
 def escape_quotes( s ):
     # Handle the names and locations which will be embedded in quoted strings
     # in the output file
-    return s.replace( '"', '&quot;' )
+    return s.replace( '"', '&quot;' ).replace( "'", "&apos;" )
 
 
 def gather_info( g, indi ):
@@ -658,9 +693,6 @@ def setup_ethnicity( indi ):
     ancestor_ethnicity( indi, '' )
 
 
-# for dot files
-line_break = '\\n'
-
 options = get_program_options()
 
 readgedcom = load_my_module( 'readgedcom', options['libpath'] )
@@ -675,6 +707,11 @@ data = readgedcom.read_file( options['infile'] )
 
 # info about ancestors, global
 ancestors = dict()
+
+# for dot files
+line_break = '\\n'
+if options['colour']:
+   line_break = '<br/>'
 
 if data_ok():
    if options_ok( options ):
