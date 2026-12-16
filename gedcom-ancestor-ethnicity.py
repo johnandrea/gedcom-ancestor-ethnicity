@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.2'
+    return '1.2.1'
 
 
 def country_swap( s ):
@@ -35,8 +35,8 @@ def country_swap( s ):
        return 'Lebanon'
     # this one doesn't really belong
     # but my test data has mistakes
-    #if s == 'UK':
-    #   return 'England'
+    if s == 'UK':
+       return 'England'
     return s
 
 
@@ -508,8 +508,13 @@ def gather_info( g, indi ):
 
 
 def setup_ancestors( g, family ):
+    global fam_already_seen
     # Start collecting basic info
     if family:
+       if family in fam_already_seen:
+          print( 'Family detected again = not following', family, file=sys.stderr )
+          return
+       fam_already_seen.append( family )
        for partner in partner_types:
            if partner in data[fkey][family]:
               indi = data[fkey][family][partner][0]
@@ -543,6 +548,7 @@ def compute_childs_ethnicity( list_of_e, n_parents ):
 
 def ancestor_ethnicity( indi, indent ):
     global ancestors
+    global fam_already_seen
     # Compute the ethnicity for each person.
     # Working from oldest to newest, carrying the oldest down through the descandants
 
@@ -554,6 +560,10 @@ def ancestor_ethnicity( indi, indent ):
 
     fam = ancestors[indi]['famc']
     if fam:
+       if fam in fam_already_seen:
+          # reported already, send back what was previously computed
+          return ancestors[indi]['ethnicity']
+       fam_already_seen.append( fam )
        if options['debug']:
           print( indent, more_indent, 'within fam', fam, file=sys.stderr )
 
@@ -717,6 +727,9 @@ data = readgedcom.read_file( options['infile'] )
 # info about ancestors, global
 ancestors = dict()
 
+# loop prevention
+fam_already_seen = []
+
 # for dot files
 line_break = '\\n'
 if options['colours']:
@@ -730,6 +743,7 @@ if data_ok():
          sys.exit(1)
       else:
          setup_individuals( 0, indi )
+         fam_already_seen = [] #second run
          setup_ethnicity( indi )
          dot_header()
          dot_setup()
