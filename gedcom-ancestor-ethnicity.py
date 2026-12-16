@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.0.5'
+    return '1.0.6'
 
 
 def country_swap( s ):
@@ -231,7 +231,7 @@ def dot_header():
 
 
 def dot_setup( thickness ):
-    print( 'node [shape=record];' )
+    print( 'node [shape=plain];' )
     print( 'edge [penwidth=' + str( thickness ) + '];' )
     print( 'rankdir=RL;' )
 
@@ -340,7 +340,7 @@ def draw_family( child_tag, fam, parents ):
     out = fam_tag + ' [label='
 
     if options['colours']:
-       out += '<<table border="0" cellborder="0" cellspacing="0">'
+       out += '<<table border="1" cellborder="0" cellspacing="0">'
     else:
        out += '"'
 
@@ -393,7 +393,7 @@ def draw_person( indi ):
     out = tag
     out += ' [label='
     if options['colours']:
-       out += '<<table border="0" cellborder="0" cellspacing="0">'
+       out += '<<table border="1" cellborder="0" cellspacing="0">'
        out += '\n    <tr><td port="i">' + ancestors[indi]['display'] + '</td></tr>'
        out += show_ethnicity( ancestors[indi]['ethnicity'] )
        out += '\n</table>>'
