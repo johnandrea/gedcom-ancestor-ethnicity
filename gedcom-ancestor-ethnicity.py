@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.0.6'
+    return '1.0.7'
 
 
 def country_swap( s ):
@@ -231,7 +231,10 @@ def dot_header():
 
 
 def dot_setup( thickness ):
-    print( 'node [shape=plain];' )
+    if options['colours']:
+       print( 'node [shape=plain];' )
+    else:
+       print( 'node [shape=record];' )
     print( 'edge [penwidth=' + str( thickness ) + '];' )
     print( 'rankdir=RL;' )
 
@@ -326,8 +329,7 @@ def show_ethnicity( items ):
                  out += '</td></tr>'
 
               else:
-                 out += delim + display
-                 delim = line_break
+                 out += line_break + display
 
     return out
 
@@ -401,6 +403,7 @@ def draw_person( indi ):
        out += '"<i>'
        out += ancestors[indi]['display']
        out += show_ethnicity( ancestors[indi]['ethnicity'] )
+       out += '"'
     out += '];'
     print( out )
     return tag
