@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.0.2'
+    return '1.0.3'
 
 
 def country_swap( s ):
@@ -88,7 +88,7 @@ def get_program_options():
     results['personid'] = None
     results['iditem'] = 'xref'
     results['dates'] = False
-    results['colour'] = False
+    results['colours'] = False
     results['names'] = False
     results['genders'] = False
     results['places'] = False
@@ -110,7 +110,7 @@ def get_program_options():
     parser.add_argument( '--iditem', default=results['iditem'], type=str, help=arg_help )
 
     arg_help = 'Colour the country names.'
-    parser.add_argument( '--colour', default=results['colour'], action='store_true', help=arg_help )
+    parser.add_argument( '--colours', default=results['colours'], action='store_true', help=arg_help )
 
     arg_help = 'Show dates along with the generation info.'
     parser.add_argument( '--dates', default=results['dates'], action='store_true', help=arg_help )
@@ -149,7 +149,7 @@ def get_program_options():
     #results['format'] = args.format.lower()
     results['personid'] = args.personid
     results['iditem'] = args.iditem.lower()
-    results['colour'] = args.colour
+    results['colours'] = args.colours
     results['dates'] = args.dates
     results['names'] = args.names
     results['genders'] = args.genders
@@ -158,6 +158,9 @@ def get_program_options():
     results['reverse'] = args.reverse
     results['libpath'] = args.libpath
     results['debug'] = args.debug
+
+    # also
+    results['colour'] = results['colours']
 
     # reverse the logic to this is on by default
     results['swap country'] = not args.keepcountry
@@ -340,8 +343,7 @@ def draw_family( child_tag, fam, parents ):
     out = fam_tag + ' [label='
 
     if options['colour']:
-       out += '<'
-       out += '<table border="0" cellborder="1" cellspacing="0">'
+       out += '<<table border="0" cellborder="0" cellspacing="0">'
     else:
        out += '"'
 
@@ -351,7 +353,7 @@ def draw_family( child_tag, fam, parents ):
            indi = parents[partner]
            tag = make_dot_itag( indi )
            if options['colour']:
-              out += '<tr><td port="' + tag + '">'
+              out += '\n    <tr><td port="' + tag + '">'
               out += ancestors[indi]['display'] + '</td></tr>'
            else:
               out += '<' + tag + '>'
@@ -363,15 +365,14 @@ def draw_family( child_tag, fam, parents ):
            # 'u' matches center of family structure
            # potentially marriage info could go in here
            if options['colour']:
-              out += '<tr><td port="u">u</td></tr>'
+              out += '\n    <tr><td port="u">u</td></tr>'
            else:
               out += '|<u>|'
 
         first = False
 
     if options['colour']:
-       out += '</table>'
-       out += '>'
+       out += '\n</table>>'
     else:
        out += '"'
     out += '];'
@@ -395,12 +396,10 @@ def draw_person( indi ):
     out = tag
     out += ' [label='
     if options['colour']:
-       out += '<'
-       out += '<table border="0" cellborder="1" cellspacing="0">'
-       out += '<tr><td port="i">' + ancestors[indi]['display'] + '</td></tr>'
+       out += '<<table border="0" cellborder="0" cellspacing="0">'
+       out += '\n    <tr><td port="i">' + ancestors[indi]['display'] + '</td></tr>'
        out += show_ethnicity( ancestors[indi]['ethnicity'] )
-       out += '</table>'
-       out += '>'
+       out += '\n</table>>'
     else:
        out += '"<i>'
        out += ancestors[indi]['display']
