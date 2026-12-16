@@ -35,8 +35,8 @@ def country_swap( s ):
        return 'Lebanon'
     # this one doesn't really belong
     # but my test data has mistakes
-    #if s == 'UK':
-    #   return 'England'
+    if s == 'UK':
+       return 'England'
     return s
 
 
@@ -330,7 +330,8 @@ def show_ethnicity( items ):
 
        percentages = sorted( by_percent.keys(), reverse=True )
        for percent in percentages:
-           for country in by_percent[percent]:
+           countries = sorted( by_percent[percent] )
+           for country in countries:
                display = str(percent) + '% ' + country
 
                if options['colours']:
