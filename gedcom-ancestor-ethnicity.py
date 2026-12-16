@@ -16,9 +16,18 @@ import argparse
 import importlib.util
 import os
 
+colours = ['#ffc4bd', '#89fd91', '#fffea6', '#caddff', '#7ef1ff', '#ffb1ff' ]
+colours.extend( ['#c3f34a', '#ffdee0', '#e8e800', '#dcbeff', '#f3eebc' ] )
+colours.extend( ['#aaffc3', '#72c9ae', '#e3e57e' ] )
+
+# colour for each country name, global
+n_colours = len( colours )
+i_colour = n_colours + 1
+country_colour = dict()
+
 
 def get_version():
-    return '1.0'
+    return '1.0.1'
 
 
 def country_swap( s ):
@@ -79,6 +88,7 @@ def get_program_options():
     results['personid'] = None
     results['iditem'] = 'xref'
     results['dates'] = False
+    results['colour'] = False
     results['names'] = False
     results['genders'] = False
     results['places'] = False
@@ -98,6 +108,9 @@ def get_program_options():
     arg_help = 'How to find the person. Default is the gedcom id "xref".'
     arg_help += ' Othewise choose "exid", "refnum", etc.'
     parser.add_argument( '--iditem', default=results['iditem'], type=str, help=arg_help )
+
+    arg_help = 'Colour the country names.'
+    parser.add_argument( '--colour', default=results['colour'], action='store_true', help=arg_help )
 
     arg_help = 'Show dates along with the generation info.'
     parser.add_argument( '--dates', default=results['dates'], action='store_true', help=arg_help )
@@ -136,6 +149,7 @@ def get_program_options():
     #results['format'] = args.format.lower()
     results['personid'] = args.personid
     results['iditem'] = args.iditem.lower()
+    results['colour'] = args.colour
     results['dates'] = args.dates
     results['names'] = args.names
     results['genders'] = args.genders
@@ -301,11 +315,14 @@ def show_ethnicity( items ):
        for item in items:
            if item:
               percent = round( item[0] )
+              country = item[1]
               if percent < 1:
                  percent = 1
               if percent > 100:
                  percent = 100
-              out += delim + str(percent) + '% ' + item[1]
+              if options['colour']:
+                 country += country_colour[country]
+              out += delim + str(percent) + '% ' + country
               delim = line_break
     return out
 
@@ -397,6 +414,8 @@ def escape_quotes( s ):
 
 def gather_info( g, indi ):
     global ancestors
+    global country_colour
+    global i_colour
     # Collect info for each ancestor
 
     info = get_basic_info( indi )
@@ -417,6 +436,13 @@ def gather_info( g, indi ):
     #if country:
     #   # debugging for the swap
     #   print( info['place'], '=>', country, file=sys.stderr )
+
+    if country and options['colour']:
+       if country not in country_colour:
+          i_colour += 1
+          if i_colour >= n_colours:
+             i_colour = 0
+          country_colour[country] = colours[i_colour]
 
     # make what will be shown on the chart
     display = str(g)
