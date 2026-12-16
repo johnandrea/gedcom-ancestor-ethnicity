@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.0.4'
+    return '1.0.5'
 
 
 def country_swap( s ):
@@ -158,9 +158,6 @@ def get_program_options():
     results['reverse'] = args.reverse
     results['libpath'] = args.libpath
     results['debug'] = args.debug
-
-    # also
-    results['colour'] = results['colours']
 
     # reverse the logic to this is on by default
     results['swap country'] = not args.keepcountry
@@ -323,8 +320,8 @@ def show_ethnicity( items ):
                  percent = 100
               display = str(percent) + '% ' + country
 
-              if options['colour']:
-                 out += '<tr><td bgcolor=\'' + country_colour[country] + '\'>'
+              if options['colours']:
+                 out += '<tr><td bgcolor="' + country_colour[country] + '">'
                  out += display
                  out += '</td></tr>'
 
@@ -342,7 +339,7 @@ def draw_family( child_tag, fam, parents ):
 
     out = fam_tag + ' [label='
 
-    if options['colour']:
+    if options['colours']:
        out += '<<table border="0" cellborder="0" cellspacing="0">'
     else:
        out += '"'
@@ -352,7 +349,7 @@ def draw_family( child_tag, fam, parents ):
         if parents[partner]:
            indi = parents[partner]
            tag = make_dot_itag( indi )
-           if options['colour']:
+           if options['colours']:
               out += '\n    <tr><td port="' + tag + '">'
               out += ancestors[indi]['display'] + '</td></tr>'
            else:
@@ -364,14 +361,14 @@ def draw_family( child_tag, fam, parents ):
         if first:
            # 'u' matches center of family structure
            # potentially marriage info could go in here
-           if options['colour']:
+           if options['colours']:
               out += '\n    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>'
            else:
               out += '|<u>|'
 
         first = False
 
-    if options['colour']:
+    if options['colours']:
        out += '\n</table>>'
     else:
        out += '"'
@@ -395,7 +392,7 @@ def draw_person( indi ):
     tag = make_dot_itag( indi )
     out = tag
     out += ' [label='
-    if options['colour']:
+    if options['colours']:
        out += '<<table border="0" cellborder="0" cellspacing="0">'
        out += '\n    <tr><td port="i">' + ancestors[indi]['display'] + '</td></tr>'
        out += show_ethnicity( ancestors[indi]['ethnicity'] )
@@ -471,7 +468,7 @@ def gather_info( g, indi ):
     #   # debugging for the swap
     #   print( info['place'], '=>', country, file=sys.stderr )
 
-    if country and options['colour']:
+    if country and options['colours']:
        if country not in country_colour:
           i_colour += 1
           if i_colour >= n_colours:
@@ -709,7 +706,7 @@ ancestors = dict()
 
 # for dot files
 line_break = '\\n'
-if options['colour']:
+if options['colours']:
    line_break = '<br/>'
 
 if data_ok():
