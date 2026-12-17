@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.4.1'
+    return '1.4.2'
 
 
 def country_swap( s ):
@@ -515,19 +515,18 @@ def gather_info( g, indi ):
     ancestors[indi] = info
 
 
-def setup_ancestors( g, family ):
-    global fam_already_seen
+def setup_ancestors( g, family, path ):
+    global ancestors
     # Start collecting basic info
     if family:
-       if family in fam_already_seen:
-          print( 'Family detected again = not following', family, file=sys.stderr )
-          return
-       fam_already_seen.append( family )
        for partner in partner_types:
            if partner in data[fkey][family]:
               indi = data[fkey][family][partner][0]
-              gather_info( g, indi )
-              setup_ancestors( g+1, ancestors[indi]['famc'] )
+              if indi in path:
+                 print( 'Loop detected for', indi, file=sys.stderr )
+              else:
+                 gather_info( g, indi )
+                 setup_ancestors( g+1, ancestors[indi]['famc'], path + [indi] )
 
 
 def setup_individuals( g, indi ):
@@ -570,7 +569,7 @@ def ancestor_ethnicity( indi, indent, path ):
 
     fam = ancestors[indi]['famc']
     if fam:
-      if options['debug']:
+       if options['debug']:
           print( indent, more_indent, 'within fam', fam, file=sys.stderr )
 
        if fam in path:
