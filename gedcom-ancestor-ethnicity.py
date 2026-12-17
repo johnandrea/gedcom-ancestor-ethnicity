@@ -27,7 +27,7 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.4.2'
+    return '1.4.3'
 
 
 def country_swap( s ):
@@ -216,7 +216,7 @@ def options_ok( options ):
     # Check that the selected options are usable
     result = True
     if options['format'] != 'dot':
-       print( 'Only supporting dot format', file=sys.stderr )
+       print( 'Only supporting Graphviz/DOT format', file=sys.stderr )
        result = False
     return result
 
@@ -572,11 +572,6 @@ def ancestor_ethnicity( indi, indent, path ):
        if options['debug']:
           print( indent, more_indent, 'within fam', fam, file=sys.stderr )
 
-       if fam in path:
-          # reported already, send back what was previously computed
-          # without reporting and without going to parents
-          return ancestors[indi]['ethnicity']
-
        # examine the input person's parents
 
        ethnicity = dict()
@@ -587,12 +582,21 @@ def ancestor_ethnicity( indi, indent, path ):
        for partner in partner_types:
            if partner in data[fkey][fam]:
               partner_indi = data[fkey][fam][partner][0]
-
               has_indi[partner] = partner_indi
 
-              # what was supplied by the older generation
+              if partner_indi in path:
+                 # supply what was previously computed
+                 # without going to parents
+                 if options['debug']:
+                    print( indent, more_indent, 'loop detected', file=sys.stderr )
 
-              ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + more_indent + ' ', path + [fam])
+                 ethnicity[partner] = ancestors[partner_indi]['ethnicity']
+
+              else:
+                 # what was supplied by the older generation
+
+                 ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + more_indent + ' ', path + [partner_indi])
+
               if options['debug']:
                  print( '', file=sys.stderr )
                  print( indent, 'return from', partner, indi, ancestors[partner_indi]['name'], file=sys.stderr )
@@ -715,7 +719,7 @@ def ancestor_ethnicity( indi, indent, path ):
 def setup_ethnicity( indi ):
     global ancestors
     # return value can be thrown away because it would be for the child of the start,
-    ancestor_ethnicity( indi, '', [] )
+    ancestor_ethnicity( indi, '', [indi] )
 
 
 options = get_program_options()
