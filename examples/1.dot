@@ -1,5 +1,5 @@
 digraph family {
-// Created with gedcom-ancestor-ethnicity 1.2.2
+// Created with gedcom-ancestor-ethnicity 1.4.5
 node [shape=record];
 edge [penwidth=1];
 rankdir=RL;

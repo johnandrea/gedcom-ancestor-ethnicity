@@ -1,0 +1,165 @@
+﻿0 HEAD
+1 SOUR RootsMagic
+2 NAME RootsMagic
+1 SUBM @SUB1@
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @SUB1@ SUBM
+1 NAME John Andrea
+0 @I1@ INDI
+1 NAME Alice /Jones/
+2 GIVN Alice
+2 SURN Jones
+1 SEX F
+1 BIRT
+2 PLAC Montreal, PQ, Canada
+1 FAMC @F1@
+0 @I2@ INDI
+1 NAME Bob /Jones/
+2 GIVN Bob
+2 SURN Jones
+1 SEX M
+1 BIRT
+2 PLAC Montreal, PQ, Canada
+1 FAMS @F1@
+1 FAMC @F2@
+0 @I3@ INDI
+1 NAME Carol /Ramsey/
+2 GIVN Carol
+2 SURN Ramsey
+1 SEX F
+1 BIRT
+2 PLAC Montreal, PQ, Canada
+1 FAMS @F1@
+1 FAMC @F5@
+0 @I4@ INDI
+1 NAME Ted /Jones/
+2 GIVN Ted
+2 SURN Jones
+1 SEX M
+1 BIRT
+2 PLAC Paris, France
+1 FAMS @F2@
+1 FAMC @F3@
+0 @I5@ INDI
+1 NAME Mort /Jones/
+2 GIVN Mort
+2 SURN Jones
+1 SEX M
+1 BIRT
+2 PlAC Lyon, France
+1 FAMS @F3@
+0 @I6@ INDI
+1 NAME Jan /Winters/
+2 GIVN Jan
+2 SURN Winters
+1 SEX F
+1 BIRT
+2 PLAC Madrid, Spain
+1 FAMS @F2@
+1 FAMC @F4@
+0 @I7@ INDI
+1 NAME June /Summers/
+2 GIVN June
+2 SURN Summers
+1 SEX F
+1 BIRT
+2 PLAC Paris, France
+1 FAMS @F3@
+0 @I8@ INDI
+1 NAME William /Winters/
+2 GIVN William
+2 SURN Winters
+1 SEX M
+1 BIRT
+2 PLAC Seville, Spain
+1 FAMS @F4@
+0 @I9@ INDI
+1 NAME Lucia /Cortés/
+2 GIVN Lucia
+2 SURN Cortés
+1 SEX F
+1 BIRT
+2 PLAC Madrid, Spain
+1 FAMS @F4@
+0 @I10@ INDI
+1 NAME Phillip /Ramsey/
+2 GIVN Phillip
+2 SURN Ramsey
+1 SEX M
+1 BIRT
+2 PLAC London, England
+1 FAMS @F5@
+1 FAMC @F6@
+0 @I11@ INDI
+1 NAME Nora /Autumn/
+2 GIVN Nora
+2 SURN Autumn
+1 SEX F
+1 BIRT
+2 PLAC London, England
+1 FAMS @F5@
+1 FAMC @F7@
+0 @I12@ INDI
+1 NAME Chuck /Ramsey/
+2 GIVN Chuck
+2 SURN Ramsey
+1 SEX M
+1 BIRT
+2 PLAC Manchester, England
+1 FAMS @F6@
+0 @I13@ INDI
+1 NAME Phyllis /Woods/
+2 GIVN Phyllis
+2 SURN Woods
+1 SEX F
+1 BIRT
+2 PLAC London, England
+1 FAMS @F6@
+0 @I14@ INDI
+1 NAME Nick /Autumn/
+2 GIVN Nick
+2 SURN Autumn
+1 SEX M
+1 BIRT
+2 PLAC Manchester, England
+1 FAMS @F7@
+0 @I15@ INDI
+1 NAME Penny /Anderson/
+2 GIVN Penny
+2 SURN Anderson
+1 SEX F
+1 BIRT
+2 PLAC Manchester, England
+1 FAMS @F7@
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+0 @F2@ FAM
+1 HUSB @I4@
+1 WIFE @I6@
+1 CHIL @I2@
+0 @F3@ FAM
+1 HUSB @I5@
+1 WIFE @I7@
+1 CHIL @I4@
+0 @F4@ FAM
+1 HUSB @I8@
+1 WIFE @I9@
+1 CHIL @I6@
+0 @F5@ FAM
+1 HUSB @I10@
+1 WIFE @I11@
+1 CHIL @I3@
+0 @F6@ FAM
+1 HUSB @I12@
+1 WIFE @I13@
+1 CHIL @I10@
+0 @F7@ FAM
+1 HUSB @I14@
+1 WIFE @I15@
+1 CHIL @I11@
+0 TRLR

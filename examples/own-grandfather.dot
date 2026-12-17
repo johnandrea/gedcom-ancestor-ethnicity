@@ -1,0 +1,51 @@
+digraph family {
+// Created with gedcom-ancestor-ethnicity 1.5.1
+node [shape=plain];
+edge [penwidth=1];
+rankdir=RL;
+ii1 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="i">0<br/>Alice Jones<br/>Montreal, PQ, Canada</td></tr><tr><td bgcolor="#caddff">50% England</td></tr><tr><td bgcolor="#89fd91">25% France</td></tr><tr><td bgcolor="#fffea6">25% Spain</td></tr>
+</table>>];
+ff1 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii2">1<br/>Bob Jones<br/>Montreal, PQ, Canada</td></tr><tr><td bgcolor="#89fd91">50% France</td></tr><tr><td bgcolor="#fffea6">50% Spain</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii3">1<br/>Carol Ramsey<br/>Montreal, PQ, Canada</td></tr><tr><td bgcolor="#caddff">100% England</td></tr>
+</table>>];
+ff1:u -> ii1:i;
+ff2 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii4">2<br/>Ted Jones<br/>Paris, France</td></tr><tr><td bgcolor="#89fd91">100% France</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii6">2<br/>Jan Winters<br/>Madrid, Spain</td></tr><tr><td bgcolor="#fffea6">100% Spain</td></tr>
+</table>>];
+ff2:u -> ff1:ii2;
+ff3 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii2">1<br/>Bob Jones<br/>Montreal, PQ, Canada</td></tr><tr><td bgcolor="#89fd91">50% France</td></tr><tr><td bgcolor="#fffea6">50% Spain</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii7">3<br/>June Summers<br/>Paris, France</td></tr><tr><td bgcolor="#89fd91">100% France</td></tr>
+</table>>];
+ff3:u -> ff2:ii4;
+ff4 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii8">3<br/>William Winters<br/>Seville, Spain</td></tr><tr><td bgcolor="#fffea6">100% Spain</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii9">3<br/>Lucia Cort&#233;s<br/>Madrid, Spain</td></tr><tr><td bgcolor="#fffea6">100% Spain</td></tr>
+</table>>];
+ff4:u -> ff2:ii6;
+ff5 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii10">2<br/>Phillip Ramsey<br/>London, England</td></tr><tr><td bgcolor="#caddff">100% England</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii11">2<br/>Nora Autumn<br/>London, England</td></tr><tr><td bgcolor="#caddff">100% England</td></tr>
+</table>>];
+ff5:u -> ff1:ii3;
+ff6 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii12">3<br/>Chuck Ramsey<br/>Manchester, England</td></tr><tr><td bgcolor="#caddff">100% England</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii13">3<br/>Phyllis Woods<br/>London, England</td></tr><tr><td bgcolor="#caddff">100% England</td></tr>
+</table>>];
+ff6:u -> ff5:ii10;
+ff7 [label=<<table border="1" cellborder="0" cellspacing="0">
+    <tr><td port="ii14">3<br/>Nick Autumn<br/>Manchester, England</td></tr><tr><td bgcolor="#caddff">100% England</td></tr>
+    <tr><td port="u" bgcolor="grey">&mdash;</td></tr>
+    <tr><td port="ii15">3<br/>Penny Anderson<br/>Manchester, England</td></tr><tr><td bgcolor="#caddff">100% England</td></tr>
+</table>>];
+ff7:u -> ff5:ii11;
+}
