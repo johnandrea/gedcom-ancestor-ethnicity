@@ -27,16 +27,12 @@ country_colour = dict()
 
 
 def get_version():
-    return '1.3'
+    return '1.4.1'
 
 
 def country_swap( s ):
     if s == 'Syria':
        return 'Lebanon'
-    # this one doesn't really belong
-    # but my test data has mistakes
-    #if s == 'UK':
-    #   return 'England'
     return s
 
 
@@ -460,6 +456,16 @@ def escape_quotes( s ):
     return s.replace( '"', '&quot;' ).replace( "'", "&apos;" )
 
 
+def get_country( place ):
+    result = place.split(',')[-1]
+    if options['swap country']:
+       # special case
+       if place.endswith( ', UK' ):
+          result = place.replace( ', UK', '' ).split(',')[-1]
+       result = country_swap( result.strip() )
+    return result.strip()
+
+
 def gather_info( g, indi ):
     global ancestors
     global country_colour
@@ -477,9 +483,7 @@ def gather_info( g, indi ):
 
     country = ''
     if info['place']:
-       country = info['place'].split(',')[-1].strip()
-       if options['swap country']:
-          country = country_swap( country )
+       country = get_country( info['place'] )
     info['country'] = readgedcom.convert_to_html( country )
     #if country:
     #   # debugging for the swap
@@ -531,7 +535,7 @@ def setup_individuals( g, indi ):
     # Gather and format information for every ancestor, indexed by id
 
     gather_info( g, indi )
-    setup_ancestors( g+1, ancestors[indi]['famc'] )
+    setup_ancestors( g+1, ancestors[indi]['famc'], [indi] )
 
 
 def compute_childs_ethnicity( list_of_e, n_parents ):
@@ -550,9 +554,8 @@ def compute_childs_ethnicity( list_of_e, n_parents ):
     return results
 
 
-def ancestor_ethnicity( indi, indent ):
+def ancestor_ethnicity( indi, indent, path ):
     global ancestors
-    global fam_already_seen
     # Compute the ethnicity for each person.
     # Working from oldest to newest, carrying the oldest down through the descandants
 
@@ -562,14 +565,18 @@ def ancestor_ethnicity( indi, indent ):
        print( '', file=sys.stderr )
        print( indent, 'entered ancestor-eth for', indi, ancestors[indi]['name'], file=sys.stderr )
 
+    # start with nothing for this person
+    e_for_indi = [[]]
+
     fam = ancestors[indi]['famc']
     if fam:
-       if fam in fam_already_seen:
-          # reported already, send back what was previously computed
-          return ancestors[indi]['ethnicity']
-       fam_already_seen.append( fam )
-       if options['debug']:
+      if options['debug']:
           print( indent, more_indent, 'within fam', fam, file=sys.stderr )
+
+       if fam in path:
+          # reported already, send back what was previously computed
+          # without reporting and without going to parents
+          return ancestors[indi]['ethnicity']
 
        # examine the input person's parents
 
@@ -586,7 +593,7 @@ def ancestor_ethnicity( indi, indent ):
 
               # what was supplied by the older generation
 
-              ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + more_indent + ' ')
+              ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + more_indent + ' ', path + [fam])
               if options['debug']:
                  print( '', file=sys.stderr )
                  print( indent, 'return from', partner, indi, ancestors[partner_indi]['name'], file=sys.stderr )
@@ -603,10 +610,6 @@ def ancestor_ethnicity( indi, indent ):
           print( '', file=sys.stderr )
           print( indent, 'back to', indi, ancestors[indi]['name'], file=sys.stderr )
           print( indent, more_indent, 'after parent loop', ethnicity, file=sys.stderr )
-
-       # start with nothing for this person
-
-       e_for_indi = [[]]
 
        if len( has_ethnicity ) == 0:
           if options['debug']:
@@ -713,7 +716,7 @@ def ancestor_ethnicity( indi, indent ):
 def setup_ethnicity( indi ):
     global ancestors
     # return value can be thrown away because it would be for the child of the start,
-    ancestor_ethnicity( indi, '' )
+    ancestor_ethnicity( indi, '', [] )
 
 
 options = get_program_options()
@@ -731,9 +734,6 @@ data = readgedcom.read_file( options['infile'] )
 # info about ancestors, global
 ancestors = dict()
 
-# loop prevention
-fam_already_seen = []
-
 # for dot files
 line_break = '\\n'
 if options['colours']:
@@ -747,7 +747,6 @@ if data_ok():
          sys.exit(1)
       else:
          setup_individuals( 0, indi )
-         fam_already_seen = [] #second run
          setup_ethnicity( indi )
          dot_header()
          dot_setup()
