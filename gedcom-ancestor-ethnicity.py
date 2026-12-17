@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.5.0'
+    return '1.5.1'
 
 
 def country_swap( s ):
@@ -418,7 +418,7 @@ def draw_person( indi ):
     return tag
 
 
-def output_ancestors( child_tag, child ):
+def output_ancestors( child_tag, child, path ):
     # Run through ancestors to output each family
 
     fam = ancestors[child]['famc']
@@ -439,14 +439,17 @@ def output_ancestors( child_tag, child ):
            # continue backwards
            for partner in parents:
                if parents[partner]:
-                  # parents will connect back to this person as the child
-                  tag = fam_tag + ':' + make_dot_itag( parents[partner] )
-                  output_ancestors( tag, parents[partner] )
+                  partner_indi = parents[partner]
+                  if partner_indi not in path:
+                     # parents will connect back to this person as the child
+                     tag = fam_tag + ':' + make_dot_itag( partner_indi )
+                     output_ancestors( tag, partner_indi, path + [partner_indi] )
+
 
 def output( picked_person ):
     # Start outputing
     tag = draw_person( picked_person )
-    output_ancestors( tag + ':i', picked_person )
+    output_ancestors( tag + ':i', picked_person, [picked_person] )
 
 
 def escape_quotes( s ):
