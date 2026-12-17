@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.4.4'
+    return '1.5.0'
 
 
 def country_swap( s ):
@@ -270,8 +270,8 @@ def get_basic_info( indi ):
         if tag in indi_data:
            if indi_data[tag][best]['date']['is_known']:
               results['date'] = str( indi_data[tag][best]['date']['min']['year'] )
-              if 'plac' in indi_data[tag][best]:
-                 results['place'] = indi_data[tag][best]['plac']
+           if 'plac' in indi_data[tag][best]:
+              results['place'] = indi_data[tag][best]['plac']
 
         return results
 
@@ -522,7 +522,7 @@ def setup_ancestors( g, family, path ):
            if partner in data[fkey][family]:
               indi = data[fkey][family][partner][0]
               if indi in path:
-                 print( 'Loop detected for', indi, file=sys.stderr )
+                 print( '! Loop detected for', indi, file=sys.stderr )
               else:
                  gather_info( g, indi )
                  setup_ancestors( g+1, ancestors[indi]['famc'], path + [indi] )
@@ -587,7 +587,8 @@ def ancestor_ethnicity( indi, indent, path ):
                  # supply what was previously computed
                  # without going to parents
                  if options['debug']:
-                    print( indent, more_indent, 'loop detected', file=sys.stderr )
+                    print( indent, more_indent, '! Loop detected', file=sys.stderr )
+                    print( indent, more_indent, 'results will be unpredictable', file=sys.stderr )
 
                  ethnicity[partner] = ancestors[partner_indi]['ethnicity']
 
