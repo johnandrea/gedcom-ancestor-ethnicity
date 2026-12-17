@@ -95,6 +95,5 @@ DOT: https://graphviz.org/doc/info/lang.html
   
 ## Future ##
 
-- Improve loop detection. Not just double but in same branch.
 - Handle more country swaps, i.e. "England, UK" to "England"
 - Limit the number of generations to examine or to display.
