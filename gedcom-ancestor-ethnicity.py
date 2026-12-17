@@ -16,18 +16,17 @@ import argparse
 import importlib.util
 import os
 
-colours = ['#ffc4bd', '#89fd91', '#fffea6', '#caddff', '#7ef1ff', '#ffb1ff' ]
-colours.extend( ['#c3f34a', '#ffdee0', '#e8e800', '#dcbeff', '#f3eebc' ] )
-colours.extend( ['#aaffc3', '#72c9ae', '#e3e57e' ] )
+# globals that will be modified
 
-# colour for each country name, global
-n_colours = len( colours )
-i_colour = n_colours + 1
+i_colour = -1
 country_colour = dict()
+
+# info about ancestors
+ancestors = dict()
 
 
 def get_version():
-    return '1.4.3'
+    return '1.4.4'
 
 
 def country_swap( s ):
@@ -729,18 +728,21 @@ readgedcom = load_my_module( 'readgedcom', options['libpath'] )
 ikey = readgedcom.PARSED_INDI
 fkey = readgedcom.PARSED_FAM
 
+colours = ['#ffc4bd', '#89fd91', '#fffea6', '#caddff', '#7ef1ff', '#ffb1ff' ]
+colours.extend( ['#c3f34a', '#ffdee0', '#e8e800', '#dcbeff', '#f3eebc' ] )
+colours.extend( ['#aaffc3', '#72c9ae', '#e3e57e' ] )
+n_colours = len( colours )
+
 # this is used throughout, to keep the ordering consistent
 partner_types = [ 'husb', 'wife' ]
 
 data = readgedcom.read_file( options['infile'] )
 
-# info about ancestors, global
-ancestors = dict()
-
 # for dot files
 line_break = '\\n'
 if options['colours']:
    line_break = '<br/>'
+
 
 if data_ok():
    if options_ok( options ):
