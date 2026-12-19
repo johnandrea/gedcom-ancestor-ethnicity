@@ -26,12 +26,14 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.0'
+    return '1.6.1'
 
 
 def country_swap( s ):
     if s == 'Syria':
        return 'Lebanon'
+    if s == "USA":
+       return 'United States'
     return s
 
 
@@ -464,6 +466,8 @@ def get_country( place ):
        # special case
        if place.endswith( ', UK' ):
           result = place.replace( ', UK', '' ).split(',')[-1]
+       if place.endswith( ', United Kingdom' ):
+          result = place.replace( ', United Kingdom', '' ).split(',')[-1]
        result = country_swap( result.strip() )
     return result.strip()
 
