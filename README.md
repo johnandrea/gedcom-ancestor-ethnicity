@@ -89,11 +89,11 @@ DOT: https://graphviz.org/doc/info/lang.html
   
 ## Limitations ##
   
-- Input GEDCOM file should be will formed
+- Input GEDCOM file should be well formed
 - Might not escape all non-Latin characters
 - See the discussion above on place names
   
 ## Future ##
 
-- Handle more country swaps, i.e. "England, UK" to "England"
+- Take Nationality fact into account before country
 - Limit the number of generations to examine or to display.
