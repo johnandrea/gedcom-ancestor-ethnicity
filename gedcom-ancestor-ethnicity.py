@@ -27,7 +27,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.8'
+    return '1.6.9.9'
 
 
 def country_swap( s ):
@@ -682,6 +682,38 @@ def ancestor_ethnicity( indi, indent, path ):
 
         return compute_childs_ethnicity( from_parents, n )
 
+    def collect_from_parents():
+        for partner in partner_types:
+            if partner in data[fkey][fam]:
+               partner_indi = data[fkey][fam][partner][0]
+               parent_has_indi[partner] = partner_indi
+
+               if partner_indi in path:
+                  # supply what was previously computed
+                  # without going to parents
+                  if options['debug']:
+                     print( indent, more_indent, '! Loop detected', file=sys.stderr )
+                     print( indent, more_indent, 'results will be unpredictable', file=sys.stderr )
+
+                  parent_ethnicity[partner] = ancestors[partner_indi]['ethnicity']
+
+               else:
+                  # what was supplied by the older generation
+
+                  parent_ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + more_indent + ' ', path + [partner_indi])
+
+               if options['debug']:
+                  print( '', file=sys.stderr )
+                  print( indent, 'return from', partner, indi, ancestors[partner_indi]['name'], file=sys.stderr )
+                  print( indent, more_indent, 'with', parent_ethnicity[partner], file=sys.stderr )
+
+               place = ancestors[partner_indi]['country']
+               if place:
+                  parent_has_place[partner] = place
+
+               if is_list_of_lists_non_empty( parent_ethnicity[partner] ):
+                  parent_has_ethnicity[partner] = True
+
 
     more_indent = '  '
 
@@ -704,36 +736,7 @@ def ancestor_ethnicity( indi, indent, path ):
        parent_has_ethnicity = dict()
        parent_has_indi = dict()
 
-       for partner in partner_types:
-           if partner in data[fkey][fam]:
-              partner_indi = data[fkey][fam][partner][0]
-              parent_has_indi[partner] = partner_indi
-
-              if partner_indi in path:
-                 # supply what was previously computed
-                 # without going to parents
-                 if options['debug']:
-                    print( indent, more_indent, '! Loop detected', file=sys.stderr )
-                    print( indent, more_indent, 'results will be unpredictable', file=sys.stderr )
-
-                 parent_ethnicity[partner] = ancestors[partner_indi]['ethnicity']
-
-              else:
-                 # what was supplied by the older generation
-
-                 parent_ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + more_indent + ' ', path + [partner_indi])
-
-              if options['debug']:
-                 print( '', file=sys.stderr )
-                 print( indent, 'return from', partner, indi, ancestors[partner_indi]['name'], file=sys.stderr )
-                 print( indent, more_indent, 'with', parent_ethnicity[partner], file=sys.stderr )
-
-              place = ancestors[partner_indi]['country']
-              if place:
-                 parent_has_place[partner] = place
-
-              if is_list_of_lists_non_empty( parent_ethnicity[partner] ):
-                 parent_has_ethnicity[partner] = True
+       collect_from_parents()
 
        if options['debug']:
           print( '', file=sys.stderr )
