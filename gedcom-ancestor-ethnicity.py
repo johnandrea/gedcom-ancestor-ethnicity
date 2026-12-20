@@ -27,7 +27,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.5'
+    return '1.6.9.6'
 
 
 def country_swap( s ):
@@ -380,6 +380,7 @@ def draw_family( child_tag, fam, parents ):
            if options['colours']:
               out += '\n    <tr><td>?</td></tr>'
            else:
+              # the question mark stands for "unknown person"
               out += '<0>?'
         if first:
            # 'u' matches center of family structure
