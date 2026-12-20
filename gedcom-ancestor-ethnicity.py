@@ -15,7 +15,6 @@ import sys
 import argparse
 import importlib.util
 import os
-#from pprint import pformat
 
 # globals that will be modified
 
@@ -27,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.9'
+    return '1.6.9.10'
 
 
 def country_swap( s ):
@@ -547,7 +546,6 @@ def setup_ancestors( g, family, path ):
               if indi in path:
                  print( '! Loop detected for', indi, file=sys.stderr )
               else:
-                 #print( pformat( data[ikey][indi] ), file=sys.stderr )
                  gather_info( g, indi )
                  setup_ancestors( g+1, ancestors[indi]['famc'], path + [indi] )
 
