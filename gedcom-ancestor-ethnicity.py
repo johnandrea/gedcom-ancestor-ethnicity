@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.10'
+    return '1.6.9.11'
 
 
 def country_swap( s ):
@@ -581,7 +581,7 @@ def ancestor_ethnicity( indi, indent, path ):
 
     def use_nationality( value ):
         if options['debug']:
-           print( indent, "using person's own nationality", value, file=sys.stderr )
+           print( indent, "using person's own nationality:", value, file=sys.stderr )
         return [[ 100.0, value ]]
 
     def tree_top():
@@ -696,7 +696,7 @@ def ancestor_ethnicity( indi, indent, path ):
                   parent_ethnicity[partner] = ancestors[partner_indi]['ethnicity']
 
                else:
-                  # what was supplied by the older generation
+                  # collect values supplied by the older generation
 
                   parent_ethnicity[partner] = ancestor_ethnicity( partner_indi, indent + more_indent + ' ', path + [partner_indi])
 
@@ -769,7 +769,7 @@ def ancestor_ethnicity( indi, indent, path ):
              e_for_indi = at_least_one_parent()
 
     else:
-       # top of the tree, set then rewind path
+       # top of the tree, set this, then start rewinding back to start person
        e_for_indi = tree_top()
 
     if options['debug']:
