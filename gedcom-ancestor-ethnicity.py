@@ -27,7 +27,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.4'
+    return '1.6.9.5'
 
 
 def country_swap( s ):
@@ -583,7 +583,7 @@ def ancestor_ethnicity( indi, indent, path ):
     def use_nationality( value ):
         if options['debug']:
            print( indent, "using person's own nationality", value, file=sys.stderr )
-        return [[ 100, value ]]
+        return [[ 100.0, value ]]
 
     def tree_top():
         if options['debug']:
@@ -594,13 +594,27 @@ def ancestor_ethnicity( indi, indent, path ):
            if options['debug']:
               print( indent, more_indent, 'using nationality value', file=sys.stderr )
            country = ancestors[indi]['nationality']
-        # a set of empty set
-        e_for_indi = [[]]
         if country:
-           e_for_indi = [[100.0, country]]
+           return [[100.0, country]]
         else:
            if options['debug']:
               print( indent, more_indent, 'no value', file=sys.stderr )
+           return [[]]
+
+    def empty_parents():
+        if options['debug']:
+           print( indent, more_indent, 'nothing from parents', file=sys.stderr )
+        # nationality value has already been tested, use only the country
+        country = ancestors[indi]['country']
+        if country:
+           if options['debug']:
+              print( indent, more_indent, 'setting via', country, file=sys.stderr )
+           return [[ 100.0, country ]]
+        else:
+           if options['debug']:
+              print( indent, more_indent, 'no birth country', file=sys.stderr )
+           return [[]]
+
 
     more_indent = '  '
 
@@ -666,18 +680,9 @@ def ancestor_ethnicity( indi, indent, path ):
        else:
 
           if len( has_ethnicity ) == 0:
-             if options['debug']:
-                print( indent, more_indent, 'nothing from parents', file=sys.stderr )
              # nothing from either parent
              # see if this person can get its own estimate
-             country = ancestors[indi]['country']
-             if country:
-                e_for_indi = [[ 100.0, country ]]
-                if options['debug']:
-                   print( indent, more_indent, 'setting via', country, file=sys.stderr )
-             else:
-                if options['debug']:
-                   print( indent, more_indent, 'no birth country', file=sys.stderr )
+             e_for_indi = empty_parents()
 
           else:
              if options['debug']:
