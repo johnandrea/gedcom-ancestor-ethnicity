@@ -27,7 +27,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.3'
+    return '1.6.9.4'
 
 
 def country_swap( s ):
@@ -580,6 +580,28 @@ def ancestor_ethnicity( indi, indent, path ):
     # Compute the ethnicity for each person.
     # Working from oldest to newest, carrying the oldest down through the descandants
 
+    def use_nationality( value ):
+        if options['debug']:
+           print( indent, "using person's own nationality", value, file=sys.stderr )
+        return [[ 100, value ]]
+
+    def tree_top():
+        if options['debug']:
+           print( '', file=sys.stderr )
+           print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
+        country = ancestors[indi]['country']
+        if ancestors[indi]['nationality']:
+           if options['debug']:
+              print( indent, more_indent, 'using nationality value', file=sys.stderr )
+           country = ancestors[indi]['nationality']
+        # a set of empty set
+        e_for_indi = [[]]
+        if country:
+           e_for_indi = [[100.0, country]]
+        else:
+           if options['debug']:
+              print( indent, more_indent, 'no value', file=sys.stderr )
+
     more_indent = '  '
 
     if options['debug']:
@@ -638,11 +660,9 @@ def ancestor_ethnicity( indi, indent, path ):
           print( indent, more_indent, 'after parent loop', ethnicity, file=sys.stderr )
 
        if ancestors[indi]['nationality']:
-          value = ancestors[indi]['nationality']
           # don't care what came from the parents, use tis person's nationality value
-          if options['debug']:
-             print( indent, "using person's own nationality", value, file=sys.stderr )
-          e_for_indi = [[ 100, value ]]
+          e_for_indi = use_nationality( ancestors[indi]['nationality'] )
+
        else:
 
           if len( has_ethnicity ) == 0:
@@ -723,22 +743,8 @@ def ancestor_ethnicity( indi, indent, path ):
              e_for_indi = compute_childs_ethnicity( from_parents, n )
 
        else:
-          # top of the tree
-          if options['debug']:
-             print( '', file=sys.stderr )
-             print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
-          country = ancestors[indi]['country']
-          if ancestors[indi]['nationality']:
-             if options['debug']:
-                print( indent, more_indent, 'using nationality value', file=sys.stderr )
-             country = ancestors[indi]['nationality']
-          # a set of empty set
-          e_for_indi = [[]]
-          if country:
-             e_for_indi = [[100.0, country]]
-          else:
-             if options['debug']:
-                print( indent, more_indent, 'no country', file=sys.stderr )
+          # top of the tree, set then rewind path
+          e_for_indi = tree_top()
 
     if options['debug']:
        print( indent, more_indent, 'saving and returning', e_for_indi, file=sys.stderr )
