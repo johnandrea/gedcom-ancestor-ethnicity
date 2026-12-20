@@ -15,6 +15,7 @@ import sys
 import argparse
 import importlib.util
 import os
+#from pprint import pformat
 
 # globals that will be modified
 
@@ -26,7 +27,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.1'
+    return '1.6.9.3'
 
 
 def country_swap( s ):
@@ -280,9 +281,18 @@ def get_basic_info( indi ):
     results['name'] = data[ikey][indi]['name'][0]['display']
     results['encoded name'] = data[ikey][indi]['name'][0]['html']
 
+    tag = 'sex'
     results['gender'] = ''
-    if 'sex' in data[ikey][indi]:
-       results['gender'] = data[ikey][indi]['sex'][0]
+    if tag in data[ikey][indi]:
+       results['gender'] = data[ikey][indi][tag][0]
+
+    tag = 'nati'
+    results['nationality'] = ''
+    if tag in data[ikey][indi]:
+       # assume only 1 nationality, the first one
+       if 'plac' in data[ikey][indi][tag][0]:
+          place = data[ikey][indi][tag][0]['plac']
+          results['nationality'] = readgedcom.convert_to_html( place )
 
     results['dates'] = ''
 
@@ -491,9 +501,6 @@ def gather_info( g, indi ):
     if info['place']:
        country = get_country( info['place'] )
     info['country'] = readgedcom.convert_to_html( country )
-    #if country:
-    #   # debugging for the swap
-    #   print( info['place'], '=>', country, file=sys.stderr )
 
     if country and options['colours']:
        if country not in country_colour:
@@ -501,6 +508,14 @@ def gather_info( g, indi ):
           if i_colour >= n_colours:
              i_colour = 0
           country_colour[country] = colours[i_colour]
+
+    nationality = info['nationality']
+    if nationality and options['colours']:
+       if nationality not in country_colour:
+          i_colour += 1
+          if i_colour >= n_colours:
+             i_colour = 0
+          country_colour[nationality] = colours[i_colour]
 
     # make what will be shown on the chart
     display = str(g)
@@ -531,6 +546,7 @@ def setup_ancestors( g, family, path ):
               if indi in path:
                  print( '! Loop detected for', indi, file=sys.stderr )
               else:
+                 #print( pformat( data[ikey][indi] ), file=sys.stderr )
                  gather_info( g, indi )
                  setup_ancestors( g+1, ancestors[indi]['famc'], path + [indi] )
 
@@ -621,96 +637,108 @@ def ancestor_ethnicity( indi, indent, path ):
           print( indent, 'back to', indi, ancestors[indi]['name'], file=sys.stderr )
           print( indent, more_indent, 'after parent loop', ethnicity, file=sys.stderr )
 
-       if len( has_ethnicity ) == 0:
+       if ancestors[indi]['nationality']:
+          value = ancestors[indi]['nationality']
+          # don't care what came from the parents, use tis person's nationality value
           if options['debug']:
-             print( indent, more_indent, 'nothing from parents', file=sys.stderr )
-          # nothing from either parent
-          # see if this person can get its own estimate
-          country = ancestors[indi]['country']
-          if country:
-             e_for_indi = [[ 100.0, country ]]
+             print( indent, "using person's own nationality", value, file=sys.stderr )
+          e_for_indi = [[ 100, value ]]
+       else:
+
+          if len( has_ethnicity ) == 0:
              if options['debug']:
-                print( indent, more_indent, 'setting via', country, file=sys.stderr )
+                print( indent, more_indent, 'nothing from parents', file=sys.stderr )
+             # nothing from either parent
+             # see if this person can get its own estimate
+             country = ancestors[indi]['country']
+             if country:
+                e_for_indi = [[ 100.0, country ]]
+                if options['debug']:
+                   print( indent, more_indent, 'setting via', country, file=sys.stderr )
+             else:
+                if options['debug']:
+                   print( indent, more_indent, 'no birth country', file=sys.stderr )
+
           else:
              if options['debug']:
-                print( indent, more_indent, 'no birth country', file=sys.stderr )
+                print( indent, more_indent, 'at least one parent gave ethnicity', file=sys.stderr )
 
-       else:
-          if options['debug']:
-             print( indent, more_indent, 'at least one parent gave ethnicity', file=sys.stderr )
-
-          if len( has_ethnicity ) == 1:
-             if options['debug']:
-                print( indent, more_indent, 'only one parent', file=sys.stderr )
-
-             # one parent has none, figure out which one
-             missing_e = ''
-             other = ''
-             for partner in partner_types:
-                 if partner in has_ethnicity:
-                    other = partner
-                 else:
-                    missing_e = partner
-
-             if options['born close']:
+             if len( has_ethnicity ) == 1:
                 if options['debug']:
-                   print( indent, more_indent, 'try born-close on parents', file=sys.stderr )
-                # If one partner doesn't have an ethnicity,
-                # assume the birth location of the other on the chance that they
-                # were born in the same country
-                # It's probably better than nothing coming from that one parent
-                country = ''
-                if other in has_place:
-                   country = has_place[other]
-                if country:
+                   print( indent, more_indent, 'only one parent', file=sys.stderr )
+
+                # one parent has none, figure out which one
+                missing_e = ''
+                other = ''
+                for partner in partner_types:
+                    if partner in has_ethnicity:
+                       other = partner
+                    else:
+                       missing_e = partner
+
+                if options['born close']:
                    if options['debug']:
-                      print( indent, more_indent, more_indent, 'country via parent', other, 'as', country, file=sys.stderr )
-                   e = [ [100.0, country] ]
-                   ethnicity[missing_e] = e
-                   has_ethnicity[missing_e] = True
-                   # also, set that parent to have this for the final display
-                   if missing_e in has_indi:
+                      print( indent, more_indent, 'try born-close on parents', file=sys.stderr )
+                   # If one partner doesn't have an ethnicity,
+                   # assume the birth location of the other on the chance that they
+                   # were born in the same country
+                   # It's probably better than nothing coming from that one parent
+                   country = ''
+                   if other in has_place:
+                      country = has_place[other]
+                   if country:
                       if options['debug']:
-                         print( indent, more_indent, more_indent, 'update parent', missing_e, e, file=sys.stderr )
-                      missing_indi = has_indi[missing_e]
-                      ancestors[missing_indi]['ethnicity'] = e
-                else:
-                   if options['debug']:
-                      print( indent, more_indent, more_indent, 'no change', file=sys.stderr )
+                         print( indent, more_indent, more_indent, 'country via parent', other, 'as', country, file=sys.stderr )
+                      e = [ [100.0, country] ]
+                      ethnicity[missing_e] = e
+                      has_ethnicity[missing_e] = True
+                      # also, set that parent to have this for the final display
+                      if missing_e in has_indi:
+                         if options['debug']:
+                            print( indent, more_indent, more_indent, 'update parent', missing_e, e, file=sys.stderr )
+                         missing_indi = has_indi[missing_e]
+                         ancestors[missing_indi]['ethnicity'] = e
+                   else:
+                      if options['debug']:
+                         print( indent, more_indent, more_indent, 'no change', file=sys.stderr )
 
-          if len( has_ethnicity ) == 2:
+             if len( has_ethnicity ) == 2:
+                if options['debug']:
+                   print( indent, more_indent, 'both parents', file=sys.stderr )
+                # good, both parents
+
+             # at least one, and the other might have been added
+             n = 0
+             from_parents = []
+             for partner in partner_types:
+                 if partner in ethnicity:
+                    if is_list_of_lists_non_empty( ethnicity[partner] ):
+                       n += 1
+                       for e in ethnicity[partner]:
+                           from_parents.append( e )
              if options['debug']:
-                print( indent, more_indent, 'both parents', file=sys.stderr )
-             # good, both parents
+                print( indent, more_indent, n, from_parents, file=sys.stderr )
+                print( indent, more_indent, 'about to compute for child', file=sys.stderr )
 
-          # at least one, and the other might have been added
-          n = 0
-          from_parents = []
-          for partner in partner_types:
-              if partner in ethnicity:
-                 if is_list_of_lists_non_empty( ethnicity[partner] ):
-                    n += 1
-                    for e in ethnicity[partner]:
-                        from_parents.append( e )
-          if options['debug']:
-             print( indent, more_indent, n, from_parents, file=sys.stderr )
-             print( indent, more_indent, 'about to compute for child', file=sys.stderr )
+             e_for_indi = compute_childs_ethnicity( from_parents, n )
 
-          e_for_indi = compute_childs_ethnicity( from_parents, n )
-
-    else:
-       # top of the tree
-       if options['debug']:
-          print( '', file=sys.stderr )
-          print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
-       country = ancestors[indi]['country']
-       # a set of empty set
-       e_for_indi = [[]]
-       if country:
-          e_for_indi = [[100.0, country]]
        else:
+          # top of the tree
           if options['debug']:
-             print( indent, more_indent, 'no country', file=sys.stderr )
+             print( '', file=sys.stderr )
+             print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
+          country = ancestors[indi]['country']
+          if ancestors[indi]['nationality']:
+             if options['debug']:
+                print( indent, more_indent, 'using nationality value', file=sys.stderr )
+             country = ancestors[indi]['nationality']
+          # a set of empty set
+          e_for_indi = [[]]
+          if country:
+             e_for_indi = [[100.0, country]]
+          else:
+             if options['debug']:
+                print( indent, more_indent, 'no country', file=sys.stderr )
 
     if options['debug']:
        print( indent, more_indent, 'saving and returning', e_for_indi, file=sys.stderr )
