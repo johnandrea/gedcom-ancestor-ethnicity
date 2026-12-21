@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.11'
+    return '1.6.9.12'
 
 
 def country_swap( s ):
@@ -825,3 +825,7 @@ if data_ok():
          dot_setup()
          output( indi )
          dot_trailer()
+
+         if options['debug']:
+            print( '', file=sys.stderr )
+            print( 'finished', file=sys.stderr )
