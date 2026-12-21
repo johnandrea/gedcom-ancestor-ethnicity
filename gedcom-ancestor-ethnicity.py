@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.20'
+    return '1.6.9.21'
 
 
 def country_swap( s ):
@@ -589,7 +589,7 @@ def ancestor_ethnicity( indi, indent, path ):
         return [[ 100.0, value ]]
 
     def tree_top():
-        result = [[]]
+        result = empty_ethnicity
         if options['debug']:
            print( '', file=sys.stderr )
            print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
@@ -606,7 +606,7 @@ def ancestor_ethnicity( indi, indent, path ):
         return result
 
     def empty_parents():
-        result = [[]]
+        result = empty_ethnicity
         if options['debug']:
            print( indent, more_indent, 'nothing from parents', file=sys.stderr )
         # nationality value has already been tested, use only the country
@@ -632,12 +632,16 @@ def ancestor_ethnicity( indi, indent, path ):
         missing_e = ''
         other = ''
         for partner in partner_types:
+            print( 'check', partner, file=sys.stderr )  #special debug
             if partner in parent_has_ethnicity:
                result[partner] = parent_ethnicity[partner]
                other = partner
             else:
-               result[partner] = [[]]
+               result[partner] = empty_ethnicity
                missing_e = partner
+
+        if options['debug']:
+           print( indent, more_indent, 'parent missing:', missing_e, file=sys.stderr )
 
         if options['born close']:
            if options['debug']:
@@ -678,7 +682,8 @@ def ancestor_ethnicity( indi, indent, path ):
         n_with = 0
         for partner in partner_types:
             parent_has_indi[partner] = None
-            parent_ethnicity[partner] = None
+            parent_ethnicity[partner] = empty_ethnicity
+            parent_has_ethnicity[partner] = False
 
             if partner in data[fkey][fam]:
                n += 1
@@ -722,7 +727,7 @@ def ancestor_ethnicity( indi, indent, path ):
        print( indent, 'entered ancestor-eth for', indi, ancestors[indi]['name'], file=sys.stderr )
 
     # start with nothing for this person
-    e_for_indi = [[]]
+    e_for_indi = empty_ethnicity
 
     fam = ancestors[indi]['famc']
     if fam:
@@ -737,6 +742,7 @@ def ancestor_ethnicity( indi, indent, path ):
        parent_has_indi = dict()
 
        parent_counts = collect_from_parents()
+
        n_parents = parent_counts[0]
        n_parents_with = parent_counts[1]
 
@@ -765,12 +771,16 @@ def ancestor_ethnicity( indi, indent, path ):
                 # possibly change into both, iff both parents exist
                 change_result = one_parent()
 
+                print( 'returned from one parent', change_result, file=sys.stderr ) #special debug
+
                 message = 'no change'
                 if change_result[0]:
                    message = 'change to other parent'
                    # set both now that one was changed
                    # also, set that parent to have this for the final display
                    for partner in partner_types:
+                       print( 'checking', partner, file=sys.stderr ) #special debug
+                       # this setting was from before the change
                        if not parent_has_ethnicity[partner]:
                           e = change_result[1][partner]
                           parent_ethnicity[partner] = e
@@ -829,6 +839,9 @@ data = readgedcom.read_file( options['infile'] )
 line_break = '\\n'
 if options['colours']:
    line_break = '<br/>'
+
+# ethnicities are a list of lists
+empty_ethnicity = [[]]
 
 
 if data_ok():
