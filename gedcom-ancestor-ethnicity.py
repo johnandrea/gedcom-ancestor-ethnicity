@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.12'
+    return '1.6.9.13'
 
 
 def country_swap( s ):
@@ -291,7 +291,7 @@ def get_basic_info( indi ):
        # assume only 1 nationality, the first one
        if 'plac' in data[ikey][indi][tag][0]:
           place = data[ikey][indi][tag][0]['plac']
-          results['nationality'] = readgedcom.convert_to_html( place )
+          results['nationality'] = place
 
     results['dates'] = ''
 
@@ -488,6 +488,16 @@ def gather_info( g, indi ):
     global i_colour
     # Collect info for each ancestor
 
+    def set_country_colour( country ):
+        global country_colour
+        global i_colour
+        if country and options['colours']:
+           if country not in country_colour:
+              i_colour += 1
+              if i_colour >= n_colours:
+                 i_colour = 0
+              country_colour[country] = colours[i_colour]
+
     info = get_basic_info( indi )
 
     # added value
@@ -497,25 +507,17 @@ def gather_info( g, indi ):
     if 'famc' in data[ikey][indi]:
        info['famc'] = data[ikey][indi]['famc'][0]
 
-    country = ''
     if info['place']:
        country = get_country( info['place'] )
-    info['country'] = readgedcom.convert_to_html( country )
+       info['country'] = readgedcom.convert_to_html( country )
+       set_country_colour( country )
 
-    if country and options['colours']:
-       if country not in country_colour:
-          i_colour += 1
-          if i_colour >= n_colours:
-             i_colour = 0
-          country_colour[country] = colours[i_colour]
-
-    nationality = info['nationality']
-    if nationality and options['colours']:
-       if nationality not in country_colour:
-          i_colour += 1
-          if i_colour >= n_colours:
-             i_colour = 0
-          country_colour[nationality] = colours[i_colour]
+    # nationality is a place which could be a whole place name
+    # that needs to be reduced to the country
+    if info['nationality']:
+       country = get_country( info['nationality'] )
+       info['nationality'] = readgedcom.convert_to_html( country )
+       set_country_colour( country )
 
     # make what will be shown on the chart
     display = str(g)
