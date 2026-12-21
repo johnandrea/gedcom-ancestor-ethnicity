@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.22'
+    return '1.6.9.23'
 
 
 def country_swap( s ):
