@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.21'
+    return '1.6.9.22'
 
 
 def country_swap( s ):
@@ -632,7 +632,6 @@ def ancestor_ethnicity( indi, indent, path ):
         missing_e = ''
         other = ''
         for partner in partner_types:
-            print( 'check', partner, file=sys.stderr )  #special debug
             if partner in parent_has_ethnicity:
                result[partner] = parent_ethnicity[partner]
                other = partner
@@ -771,15 +770,12 @@ def ancestor_ethnicity( indi, indent, path ):
                 # possibly change into both, iff both parents exist
                 change_result = one_parent()
 
-                print( 'returned from one parent', change_result, file=sys.stderr ) #special debug
-
                 message = 'no change'
                 if change_result[0]:
                    message = 'change to other parent'
                    # set both now that one was changed
                    # also, set that parent to have this for the final display
                    for partner in partner_types:
-                       print( 'checking', partner, file=sys.stderr ) #special debug
                        # this setting was from before the change
                        if not parent_has_ethnicity[partner]:
                           e = change_result[1][partner]
