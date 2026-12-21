@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.19'
+    return '1.6.9.20'
 
 
 def country_swap( s ):
@@ -621,8 +621,8 @@ def ancestor_ethnicity( indi, indent, path ):
         return result
 
     def one_parent():
-        global ancestors
-        # return list of parent ethnicities, which might be changed from what was input
+        # return list of parent ethnicities if there has been a change so that both have values
+        changed = False
         result = dict()
 
         if options['debug']:
@@ -633,10 +633,10 @@ def ancestor_ethnicity( indi, indent, path ):
         other = ''
         for partner in partner_types:
             if partner in parent_has_ethnicity:
-               result[partner] = [ True, parent_ethnicity[partner] ]
+               result[partner] = parent_ethnicity[partner]
                other = partner
             else:
-               result[partner] = [ False, [[]] ]
+               result[partner] = [[]]
                missing_e = partner
 
         if options['born close']:
@@ -652,30 +652,16 @@ def ancestor_ethnicity( indi, indent, path ):
               if country:
                  if options['debug']:
                     print( indent, more_indent, more_indent, 'country via parent', other, 'as', country, file=sys.stderr )
-                 e = [ [100.0, country] ]
-                 result[missing_e] = [ True, e ]
-                 # also, set that parent to have this for the final display
-                 if missing_e in parent_has_indi:
-                    if options['debug']:
-                       print( indent, more_indent, more_indent, 'update parent', missing_e, e, file=sys.stderr )
-                    missing_indi = parent_has_indi[missing_e]
-                    ancestors[missing_indi]['ethnicity'] = e
-                 else:
-                    if options['debug']:
-                       print( indent, more_indent, more_indent, 'no change', file=sys.stderr )
-
-        return result
-
-    def both_parents():
-        if options['debug']:
-           print( indent, more_indent, 'both parents', file=sys.stderr )
+                 result[missing_e] = [ [100.0, country] ]
+                 changed = True
+        return [ changed, result ]
 
     def at_least_one_parent():
         # at least one, and the other might have been added
         n = 0
         from_parents = []
         for partner in partner_types:
-            if partner in parent_ethnicity:
+            if partner in parent_has_ethnicity:
                if is_list_of_lists_non_empty( parent_ethnicity[partner] ):
                   n += 1
                   for e in parent_ethnicity[partner]:
@@ -687,6 +673,7 @@ def ancestor_ethnicity( indi, indent, path ):
         return compute_childs_ethnicity( from_parents, n )
 
     def collect_from_parents():
+        # count parents and parents with ethnicity
         n = 0
         n_with = 0
         for partner in partner_types:
@@ -726,7 +713,6 @@ def ancestor_ethnicity( indi, indent, path ):
                   n_with += 1
                   parent_has_ethnicity[partner] = True
 
-        # the number of parents with an ethnicity
         return [ n, n_with ]
 
     more_indent = '  '
@@ -776,12 +762,28 @@ def ancestor_ethnicity( indi, indent, path ):
                 print( indent, more_indent, 'at least one parent gave ethnicity', file=sys.stderr )
 
              if (n_parents_with == 1) and (n_parents == 2):
-                # possibly change into both, only if both parents exist
-                tmp_result = one_parent()
+                # possibly change into both, iff both parents exist
+                change_result = one_parent()
+
+                message = 'no change'
+                if change_result[0]:
+                   message = 'change to other parent'
+                   # set both now that one was changed
+                   # also, set that parent to have this for the final display
+                   for partner in partner_types:
+                       if not parent_has_ethnicity[partner]:
+                          e = change_result[1][partner]
+                          parent_ethnicity[partner] = e
+                          parent_has_ethnicity[partner] = True
+                          parent_indi = parent_has_indi[partner]
+                          ancestors[parent_indi]['ethnicity'] = e
+                if options['debug']:
+                   print( indent, more_indent, more_indent, message, file=sys.stderr )
 
              if n_parents_with == 2:
                 # no need to do anything
-                both_parents()
+                if options['debug']:
+                   print( indent, more_indent, 'both parents', file=sys.stderr )
 
              e_for_indi = at_least_one_parent()
 
