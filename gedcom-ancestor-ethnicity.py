@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.13'
+    return '1.6.9.14'
 
 
 def country_swap( s ):
@@ -507,17 +507,19 @@ def gather_info( g, indi ):
     if 'famc' in data[ikey][indi]:
        info['famc'] = data[ikey][indi]['famc'][0]
 
+    country = ''
     if info['place']:
        country = get_country( info['place'] )
-       info['country'] = readgedcom.convert_to_html( country )
        set_country_colour( country )
+    info['country'] = readgedcom.convert_to_html( country )
 
     # nationality is a place which could be a whole place name
     # that needs to be reduced to the country
+    country = ''
     if info['nationality']:
        country = get_country( info['nationality'] )
-       info['nationality'] = readgedcom.convert_to_html( country )
        set_country_colour( country )
+    info['nationality'] = readgedcom.convert_to_html( country )
 
     # make what will be shown on the chart
     display = str(g)
