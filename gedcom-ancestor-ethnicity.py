@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.15'
+    return '1.6.9.16'
 
 
 def country_swap( s ):
@@ -686,9 +686,13 @@ def ancestor_ethnicity( indi, indent, path ):
 
     def collect_from_parents():
         for partner in partner_types:
+            parent_has_indi[partner] = None
+            parent_ethnicity[partner] = None
+
             if partner in data[fkey][fam]:
                partner_indi = data[fkey][fam][partner][0]
                parent_has_indi[partner] = partner_indi
+               parent_has_place[partner] = None
 
                if partner_indi in path:
                   # supply what was previously computed
