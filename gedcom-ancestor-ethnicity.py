@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.14'
+    return '1.6.9.15'
 
 
 def country_swap( s ):
@@ -713,8 +713,7 @@ def ancestor_ethnicity( indi, indent, path ):
                if place:
                   parent_has_place[partner] = place
 
-               if is_list_of_lists_non_empty( parent_ethnicity[partner] ):
-                  parent_has_ethnicity[partner] = True
+               parent_has_ethnicity[partner] = is_list_of_lists_non_empty( parent_ethnicity[partner] )
 
 
     more_indent = '  '
