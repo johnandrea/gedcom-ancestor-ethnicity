@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.6.9.16'
+    return '1.6.9.17'
 
 
 def country_swap( s ):
@@ -685,6 +685,7 @@ def ancestor_ethnicity( indi, indent, path ):
         return compute_childs_ethnicity( from_parents, n )
 
     def collect_from_parents():
+        result = 0
         for partner in partner_types:
             parent_has_indi[partner] = None
             parent_ethnicity[partner] = None
@@ -717,8 +718,12 @@ def ancestor_ethnicity( indi, indent, path ):
                if place:
                   parent_has_place[partner] = place
 
-               parent_has_ethnicity[partner] = is_list_of_lists_non_empty( parent_ethnicity[partner] )
+               if is_list_of_lists_non_empty( parent_ethnicity[partner] ):
+                  result += 1
+                  parent_has_ethnicity[partner] = True
 
+        # the number of parents with an ethnicity
+        return result
 
     more_indent = '  '
 
@@ -741,7 +746,7 @@ def ancestor_ethnicity( indi, indent, path ):
        parent_has_ethnicity = dict()
        parent_has_indi = dict()
 
-       collect_from_parents()
+       n_parents_have = collect_from_parents()
 
        if options['debug']:
           print( '', file=sys.stderr )
@@ -750,11 +755,10 @@ def ancestor_ethnicity( indi, indent, path ):
 
        if ancestors[indi]['nationality']:
           # don't care what came from the parents, use tis person's nationality value
+          # but the above 'collect_from...' needs to have been called to set all ancestor values
           e_for_indi = use_nationality( ancestors[indi]['nationality'] )
 
        else:
-
-          n_parents_have = len( parent_has_ethnicity )
 
           if n_parents_have == 0:
              # nothing from either parent
