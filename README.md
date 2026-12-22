@@ -1,6 +1,8 @@
 # gedcom-ancestor-ethnicity
 Convert a genealogy gedcom file into a display of ethnicities based on the nationality fact or birth location of ancestors. The nationality fact takes preference over the birth country. Each person gets a list of ethnicity percentages and generation count from the start person.
 
+At the very least, this will help locate people who's settings need to be reviewed.
+
 For the countries, it helps if everyone to be examined has properly geocoded places of birth, such as "Lincoln, Lincolnshire, England, UK", "Paris, France", etc. or at least they are consistently named. Without nationality facts, country only becomes a problem reaching back through history when country names changed or were not used. The result might be similar to HRH QEII (see examples).
 
 ## Display ##
@@ -95,4 +97,6 @@ DOT: https://graphviz.org/doc/info/lang.html
   
 ## Future ##
 
+- What happens when a child's nationality fact conflicts with parent's ethnicity
+- Customize the country name swapping with a user supplied list
 - Limit the number of generations to examine or to display.
