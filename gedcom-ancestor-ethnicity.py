@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.7.2'
+    return '1.8'
 
 
 def country_swap( s ):
@@ -583,35 +583,12 @@ def ancestor_ethnicity( indi, indent, path ):
     # Compute the ethnicity for each person.
     # Working from oldest to newest, carrying the oldest down through the descandants
 
-    def use_nationality( value ):
-        if options['debug']:
-           print( indent, "using person's own nationality:", value, file=sys.stderr )
-        return [[ 100.0, value ]]
-
     def from_self():
-       result = empty_ethnicity
-        country = ancestors[indi]['country']
-        if ancestors[indi]['nationality']:
-           if options['debug']:
-              print( indent, more_indent, 'using nationality value', file=sys.stderr )
-           country = ancestors[indi]['nationality']
-        if country:
-           result = [[100.0, country]]
-        else:
-           if options['debug']:
-              print( indent, more_indent, 'no value', file=sys.stderr )
-        return result
-
-    def tree_top():
-        if options['debug']:
-           print( '', file=sys.stderr )
-           print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
-        return from_self()
-
-    def empty_parents():
-        if options['debug']:
-           print( indent, more_indent, 'nothing from parents', file=sys.stderr )
-        return from_self()
+        # prefer nationality over country
+        for tag in ['nationality', 'country']:
+            if ancestors[indi][tag]:
+               return [[ 100.0, ancestors[indi][tag] ]]
+        return empty_ethnicity
 
     def one_parent():
         # return list of parent ethnicities if there has been a change so that both have values
@@ -746,7 +723,9 @@ def ancestor_ethnicity( indi, indent, path ):
        if n_parents_with == 0:
           # nothing from either parent
           # see if this person can get its own estimate
-          e_for_indi = empty_parents()
+          if options['debug']:
+             print( indent, more_indent, 'nothing from parents', file=sys.stderr )
+          e_for_indi = from_self()
 
        else:
           if options['debug']:
@@ -780,8 +759,11 @@ def ancestor_ethnicity( indi, indent, path ):
           e_for_indi = at_least_one_parent()
 
     else:
-       # top of the tree, set this, then start rewinding back to start person
-       e_for_indi = tree_top()
+      # top of the tree, set this, then start rewinding back to start person
+      if options['debug']:
+         print( '', file=sys.stderr )
+         print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
+      e_for_indi = from_self()
 
     if options['debug']:
        print( indent, more_indent, 'saving and returning', e_for_indi, file=sys.stderr )
