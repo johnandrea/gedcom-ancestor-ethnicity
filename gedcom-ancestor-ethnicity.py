@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.7.1'
+    return '1.7.2'
 
 
 def country_swap( s ):
@@ -588,11 +588,8 @@ def ancestor_ethnicity( indi, indent, path ):
            print( indent, "using person's own nationality:", value, file=sys.stderr )
         return [[ 100.0, value ]]
 
-    def tree_top():
-        result = empty_ethnicity
-        if options['debug']:
-           print( '', file=sys.stderr )
-           print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
+    def from_self():
+       result = empty_ethnicity
         country = ancestors[indi]['country']
         if ancestors[indi]['nationality']:
            if options['debug']:
@@ -605,20 +602,16 @@ def ancestor_ethnicity( indi, indent, path ):
               print( indent, more_indent, 'no value', file=sys.stderr )
         return result
 
+    def tree_top():
+        if options['debug']:
+           print( '', file=sys.stderr )
+           print( indent, 'top of tree', indi, ancestors[indi]['name'], file=sys.stderr )
+        return from_self()
+
     def empty_parents():
-        result = empty_ethnicity
         if options['debug']:
            print( indent, more_indent, 'nothing from parents', file=sys.stderr )
-        # nationality value has already been tested, use only the country
-        country = ancestors[indi]['country']
-        if country:
-           if options['debug']:
-              print( indent, more_indent, 'setting via', country, file=sys.stderr )
-           result = [[ 100.0, country ]]
-        else:
-           if options['debug']:
-              print( indent, more_indent, 'no birth country', file=sys.stderr )
-        return result
+        return from_self()
 
     def one_parent():
         # return list of parent ethnicities if there has been a change so that both have values
@@ -750,48 +743,41 @@ def ancestor_ethnicity( indi, indent, path ):
           print( indent, 'back to', indi, ancestors[indi]['name'], file=sys.stderr )
           print( indent, more_indent, 'after parent loop', parent_ethnicity, file=sys.stderr )
 
-       if ancestors[indi]['nationality']:
-          # don't care what came from the parents, use tis person's nationality value
-          # but the above 'collect_from...' needs to have been called to set all ancestor values
-          e_for_indi = use_nationality( ancestors[indi]['nationality'] )
+       if n_parents_with == 0:
+          # nothing from either parent
+          # see if this person can get its own estimate
+          e_for_indi = empty_parents()
 
        else:
+          if options['debug']:
+             print( indent, more_indent, 'at least one parent gave ethnicity', file=sys.stderr )
 
-          if n_parents_with == 0:
-             # nothing from either parent
-             # see if this person can get its own estimate
-             e_for_indi = empty_parents()
+          if (n_parents_with == 1) and (n_parents == 2):
+             # possibly change into both, iff both parents exist
+             change_result = one_parent()
 
-          else:
+             message = 'no change'
+             if change_result[0]:
+                message = 'change to other parent'
+                # set both now that one was changed
+                # also, set that parent to have this for the final display
+                for partner in partner_types:
+                    # this setting was from before the change
+                    if not parent_has_ethnicity[partner]:
+                       e = change_result[1][partner]
+                       parent_ethnicity[partner] = e
+                       parent_has_ethnicity[partner] = True
+                       parent_indi = parent_has_indi[partner]
+                       ancestors[parent_indi]['ethnicity'] = e
              if options['debug']:
-                print( indent, more_indent, 'at least one parent gave ethnicity', file=sys.stderr )
+                print( indent, more_indent, more_indent, message, file=sys.stderr )
 
-             if (n_parents_with == 1) and (n_parents == 2):
-                # possibly change into both, iff both parents exist
-                change_result = one_parent()
+          if n_parents_with == 2:
+             # no need to do anything
+             if options['debug']:
+                print( indent, more_indent, 'both parents', file=sys.stderr )
 
-                message = 'no change'
-                if change_result[0]:
-                   message = 'change to other parent'
-                   # set both now that one was changed
-                   # also, set that parent to have this for the final display
-                   for partner in partner_types:
-                       # this setting was from before the change
-                       if not parent_has_ethnicity[partner]:
-                          e = change_result[1][partner]
-                          parent_ethnicity[partner] = e
-                          parent_has_ethnicity[partner] = True
-                          parent_indi = parent_has_indi[partner]
-                          ancestors[parent_indi]['ethnicity'] = e
-                if options['debug']:
-                   print( indent, more_indent, more_indent, message, file=sys.stderr )
-
-             if n_parents_with == 2:
-                # no need to do anything
-                if options['debug']:
-                   print( indent, more_indent, 'both parents', file=sys.stderr )
-
-             e_for_indi = at_least_one_parent()
+          e_for_indi = at_least_one_parent()
 
     else:
        # top of the tree, set this, then start rewinding back to start person
