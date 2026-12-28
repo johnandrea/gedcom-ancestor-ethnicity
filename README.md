@@ -97,6 +97,5 @@ DOT: https://graphviz.org/doc/info/lang.html
   
 ## Future ##
 
-- What happens when a child's nationality fact conflicts with parent's ethnicity
 - Customize the country name swapping with a user supplied list
 - Limit the number of generations to examine or to display.
