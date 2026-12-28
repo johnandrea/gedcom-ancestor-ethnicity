@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.8'
+    return '1.9'
 
 
 def country_swap( s ):
@@ -689,6 +689,26 @@ def ancestor_ethnicity( indi, indent, path ):
 
         return [ n, n_with ]
 
+    def check_conflict_with_parents():
+        # ethnicity fact conflict conflict between child and parents,
+        # if the child has a nati fact vs what's coming from parents
+        # report a warning if found
+        if ancestors[indi]['nationality']:
+           parent_has = False
+           found = False
+           nati = ancestors[indi]['nationality']
+           for from_parents in e_for_indi:
+               if from_parents:
+                  parent_has = True
+                  if nati == from_parents[1]:
+                     found = True
+                     break
+           if parent_has and not found:
+              print( '', file=sys.stderr )
+              print( '!Warning: Child has different ethnicity (vis NATI fact) than parents', file=sys.stderr )
+              print( '!   ', indi, ancestors[indi]['name'], 'having:', nati, file=sys.stderr )
+              print( '!   ', 'parents giving:', e_for_indi, file=sys.stderr )
+
     more_indent = '  '
 
     if options['debug']:
@@ -757,6 +777,8 @@ def ancestor_ethnicity( indi, indent, path ):
                 print( indent, more_indent, 'both parents', file=sys.stderr )
 
           e_for_indi = at_least_one_parent()
+
+          check_conflict_with_parents()
 
     else:
       # top of the tree, set this, then start rewinding back to start person
