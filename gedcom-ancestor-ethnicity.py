@@ -29,7 +29,7 @@ newworld_places = ["Canada", "United States", "USA", "Australia", "New Zealand"]
 
 
 def get_version():
-    return '1.9.4'
+    return '1.9.5'
 
 
 def country_swap( s ):
@@ -166,7 +166,7 @@ def get_program_options():
 
     # reverse the logic so this is on by default
     results['swap country'] = not args.keepcountry
-    results['not newworld'] = not results['newworld']
+    #results['not newworld'] = not results['newworld']
 
     value = args.thick
     if value:
@@ -605,6 +605,9 @@ def ancestor_ethnicity( indi, indent, path ):
               country = ancestors[indi][tag]
               if country not in newworld_places:
                  return [[ 100.0, country ]]
+              else:
+                 if options['debug']:
+                    print( indent, 'ignoring new world:', country, file=sys.stderr )
         return empty_ethnicity
 
     def one_parent():
@@ -639,6 +642,10 @@ def ancestor_ethnicity( indi, indent, path ):
            country = ''
            if other in parent_has_place:
               country = parent_has_place[other]
+              if country in newworld_places and not options['newworld']:
+                 if options['debug']:
+                    print( indent, more_indent, 'ignoring new world:', country, file=sys.stderr )
+                 country = ''
               if country:
                  if options['debug']:
                     print( indent, more_indent, more_indent, 'country via parent', other, 'as', country, file=sys.stderr )
