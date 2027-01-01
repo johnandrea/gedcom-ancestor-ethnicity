@@ -24,9 +24,13 @@ country_colour = dict()
 # info about ancestors
 ancestors = dict()
 
+# "new world" countries that won't count as ethnicity
+newworld_places = ["Canada", "United States", "USA", "Australia", "New Zealand"]
+
+
 
 def get_version():
-    return '1.9.1'
+    return '1.9.2'
 
 
 def country_swap( s ):
