@@ -29,7 +29,7 @@ newworld_places = ["Canada", "United States", "USA", "Australia", "New Zealand"]
 
 
 def get_version():
-    return '1.9.5'
+    return '1.10'
 
 
 def country_swap( s ):
@@ -166,7 +166,6 @@ def get_program_options():
 
     # reverse the logic so this is on by default
     results['swap country'] = not args.keepcountry
-    #results['not newworld'] = not results['newworld']
 
     value = args.thick
     if value:
