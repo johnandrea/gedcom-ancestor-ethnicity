@@ -62,6 +62,12 @@ Include birth places in the display. Disabled by default for anonymity.
 
 Include gender in the display. Disabled by default for anonymity.
 
+--newworld
+
+Allow birth countries in the new world to be used as sources for ethnicity. Disabled by default.
+First peoples could use specific nationality values rather than birth country.
+Currently includes Canada, United States, Australia, and New Zealand.
+
 --keepcountry
 
 Prevent the special case country names swapping. Currently: "Syria" changes to "Lebanon"; which might not be correct for everyone.
