@@ -26,7 +26,7 @@ ancestors = dict()
 
 
 def get_version():
-    return '1.9'
+    return '1.9.1'
 
 
 def country_swap( s ):
@@ -79,6 +79,7 @@ def get_program_options():
     results = dict()
 
     results['debug'] = False
+    results['newworld'] = False
     results['keepcountry'] = False
     results['format'] = 'dot'
     results['infile'] = None
@@ -124,6 +125,9 @@ def get_program_options():
     arg_help = 'Dont perform the country name swapping.'
     parser.add_argument( '--keepcountry', default=results['keepcountry'], action='store_true', help=arg_help )
 
+    arg_help = 'Allow ethnicities based on births in Canada, USA, Australia, etc.'
+    parser.add_argument( '--newworld', default=results['newworld'], action='store_true', help=arg_help )
+
     # in dot files, change direction of the arrows
     arg_help = 'For dot file output, reverse the order of the links.'
     parser.add_argument( '--reverse', default=results['reverse'], action='store_true', help=arg_help )
@@ -144,6 +148,7 @@ def get_program_options():
     args = parser.parse_args()
 
     #results['format'] = args.format.lower()
+    results['newworld'] = args.newworld
     results['personid'] = args.personid
     results['iditem'] = args.iditem.lower()
     results['colours'] = args.colours
