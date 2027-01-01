@@ -29,7 +29,7 @@ newworld_places = ["Canada", "United States", "USA", "Australia", "New Zealand"]
 
 
 def get_version():
-    return '1.9.3'
+    return '1.9.4'
 
 
 def country_swap( s ):
@@ -594,9 +594,17 @@ def ancestor_ethnicity( indi, indent, path ):
 
     def from_self():
         # prefer nationality over country
-        for tag in ['nationality', 'country']:
-            if ancestors[indi][tag]:
-               return [[ 100.0, ancestors[indi][tag] ]]
+        tag = 'nationality'
+        if ancestors[indi][tag]:
+           return [[ 100.0, ancestors[indi][tag] ]]
+        tag = 'country'
+        if ancestors[indi][tag]:
+           if options['newworld']:
+              return [[ 100.0, ancestors[indi][tag] ]]
+           else:
+              country = ancestors[indi][tag]
+              if country not in newworld_places:
+                 return [[ 100.0, country ]]
         return empty_ethnicity
 
     def one_parent():
